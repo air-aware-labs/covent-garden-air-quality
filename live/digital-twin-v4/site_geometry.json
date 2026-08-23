@@ -434,6 +434,474 @@
   {
    "ring": [
     [
+     30.93,
+     -102.11
+    ],
+    [
+     35.8,
+     -101.75
+    ],
+    [
+     36.54,
+     -111.48
+    ],
+    [
+     31.67,
+     -111.84
+    ]
+   ],
+   "role": "context",
+   "eaves_m": 8.67,
+   "ridge_m": null,
+   "label": "",
+   "osm_id": "50288088",
+   "eaves_m_role_default": 8.4,
+   "wall_top_m": 8.36,
+   "height_source": "EA 1 m nDSM, median of 20 above-ground cells in the footprint"
+  },
+  {
+   "ring": [
+    [
+     68.2,
+     -74.3
+    ],
+    [
+     62.21,
+     -74.75
+    ],
+    [
+     61.61,
+     -66.79
+    ],
+    [
+     67.6,
+     -66.35
+    ]
+   ],
+   "role": "context",
+   "eaves_m": 12.87,
+   "ridge_m": null,
+   "label": "170 New Kent Road",
+   "osm_id": "50288101",
+   "eaves_m_role_default": 8.4,
+   "wall_top_m": 12.27,
+   "height_source": "EA 1 m nDSM, median of 31 above-ground cells in the footprint"
+  },
+  {
+   "ring": [
+    [
+     -14.75,
+     -112.99
+    ],
+    [
+     -15.37,
+     -104.39
+    ],
+    [
+     -11.56,
+     -104.13
+    ],
+    [
+     -13.24,
+     -80.65
+    ],
+    [
+     -22.05,
+     -81.28
+    ],
+    [
+     -22.68,
+     -72.53
+    ],
+    [
+     -9.46,
+     -71.6
+    ],
+    [
+     -9.0,
+     -78.05
+    ],
+    [
+     -3.76,
+     -77.68
+    ],
+    [
+     -1.29,
+     -112.04
+    ]
+   ],
+   "role": "context",
+   "eaves_m": 14.37,
+   "ridge_m": null,
+   "label": "",
+   "osm_id": "80631758",
+   "eaves_m_role_default": 8.4,
+   "wall_top_m": 14.34,
+   "height_source": "EA 1 m nDSM, median of 286 above-ground cells in the footprint"
+  },
+  {
+   "ring": [
+    [
+     -94.49,
+     11.43
+    ],
+    [
+     -78.53,
+     9.86
+    ],
+    [
+     -77.2,
+     23.19
+    ],
+    [
+     -78.45,
+     23.31
+    ],
+    [
+     -85.69,
+     24.02
+    ],
+    [
+     -86.38,
+     17.11
+    ],
+    [
+     -93.84,
+     17.84
+    ]
+   ],
+   "role": "context",
+   "eaves_m": 9.68,
+   "ridge_m": null,
+   "label": "The Rising",
+   "osm_id": "89719962",
+   "eaves_m_role_default": 8.4,
+   "wall_top_m": 9.34,
+   "height_source": "EA 1 m nDSM, median of 96 above-ground cells in the footprint"
+  },
+  {
+   "ring": [
+    [
+     -78.95,
+     -1.23
+    ],
+    [
+     -80.6,
+     -18.1
+    ],
+    [
+     -92.05,
+     -16.99
+    ],
+    [
+     -92.4,
+     -20.56
+    ],
+    [
+     -127.34,
+     -17.2
+    ],
+    [
+     -126.5,
+     -8.56
+    ],
+    [
+     -104.01,
+     -10.71
+    ],
+    [
+     -103.64,
+     -6.95
+    ],
+    [
+     -98.51,
+     -7.45
+    ],
+    [
+     -97.72,
+     0.59
+    ]
+   ],
+   "role": "context",
+   "eaves_m": 11.62,
+   "ridge_m": null,
+   "label": "",
+   "osm_id": "89719973",
+   "eaves_m_role_default": 8.4,
+   "wall_top_m": 3.51,
+   "height_source": "EA 1 m nDSM, median of 364 above-ground cells in the footprint"
+  },
+  {
+   "ring": [
+    [
+     71.85,
+     -10.92
+    ],
+    [
+     80.17,
+     -10.87
+    ],
+    [
+     80.26,
+     -25.61
+    ],
+    [
+     80.3,
+     -30.93
+    ],
+    [
+     71.98,
+     -30.97
+    ],
+    [
+     71.83,
+     -25.71
+    ]
+   ],
+   "role": "context",
+   "eaves_m": 5.65,
+   "ridge_m": null,
+   "label": "",
+   "osm_id": "100275608",
+   "eaves_m_role_default": 8.4,
+   "wall_top_m": 5.56,
+   "height_source": "EA 1 m nDSM, median of 93 above-ground cells in the footprint"
+  },
+  {
+   "ring": [
+    [
+     -48.92,
+     97.47
+    ],
+    [
+     -41.91,
+     97.58
+    ],
+    [
+     -41.9,
+     96.79
+    ],
+    [
+     -25.15,
+     97.05
+    ],
+    [
+     -25.14,
+     95.94
+    ],
+    [
+     -23.25,
+     95.96
+    ],
+    [
+     -21.18,
+     95.05
+    ],
+    [
+     -21.11,
+     90.7
+    ],
+    [
+     -23.15,
+     89.53
+    ],
+    [
+     -25.03,
+     89.49
+    ],
+    [
+     -24.89,
+     81.17
+    ],
+    [
+     -21.61,
+     81.21
+    ],
+    [
+     -19.33,
+     79.16
+    ],
+    [
+     -19.27,
+     75.19
+    ],
+    [
+     -21.49,
+     73.6
+    ],
+    [
+     -24.77,
+     73.54
+    ],
+    [
+     -24.76,
+     72.58
+    ],
+    [
+     -41.5,
+     72.3
+    ],
+    [
+     -41.49,
+     71.59
+    ],
+    [
+     -48.49,
+     71.46
+    ]
+   ],
+   "role": "context",
+   "eaves_m": 16.93,
+   "ridge_m": null,
+   "label": "",
+   "osm_id": "100275647",
+   "eaves_m_role_default": 8.4,
+   "wall_top_m": 15.6,
+   "height_source": "EA 1 m nDSM, median of 433 above-ground cells in the footprint"
+  },
+  {
+   "ring": [
+    [
+     -33.54,
+     130.07
+    ],
+    [
+     -24.03,
+     138.77
+    ],
+    [
+     -5.76,
+     124.6
+    ],
+    [
+     -1.29,
+     118.2
+    ],
+    [
+     1.24,
+     112.02
+    ],
+    [
+     2.11,
+     106.13
+    ],
+    [
+     -0.03,
+     99.08
+    ],
+    [
+     -4.01,
+     94.06
+    ],
+    [
+     -9.07,
+     90.58
+    ],
+    [
+     -15.78,
+     87.59
+    ],
+    [
+     -19.18,
+     86.33
+    ],
+    [
+     -23.22,
+     86.09
+    ],
+    [
+     -24.08,
+     86.67
+    ],
+    [
+     -24.49,
+     87.66
+    ],
+    [
+     -24.19,
+     88.68
+    ],
+    [
+     -23.41,
+     89.18
+    ],
+    [
+     -20.01,
+     89.43
+    ],
+    [
+     -16.95,
+     91.41
+    ],
+    [
+     -14.17,
+     94.93
+    ],
+    [
+     -13.3,
+     98.79
+    ],
+    [
+     -13.69,
+     104.2
+    ],
+    [
+     -16.27,
+     110.96
+    ],
+    [
+     -18.64,
+     114.43
+    ],
+    [
+     -26.14,
+     123.41
+    ]
+   ],
+   "role": "context",
+   "eaves_m": 3.67,
+   "ridge_m": null,
+   "label": "",
+   "osm_id": "189346241",
+   "eaves_m_role_default": 8.4,
+   "wall_top_m": 3.5,
+   "height_source": "EA 1 m nDSM, median of 534 above-ground cells in the footprint"
+  },
+  {
+   "ring": [
+    [
+     -48.38,
+     49.01
+    ],
+    [
+     -49.62,
+     49.5
+    ],
+    [
+     -48.9,
+     54.08
+    ],
+    [
+     -37.34,
+     55.24
+    ],
+    [
+     -36.83,
+     50.17
+    ]
+   ],
+   "role": "context",
+   "eaves_m": 3.34,
+   "ridge_m": null,
+   "label": "",
+   "osm_id": "189346243",
+   "eaves_m_role_default": 8.4,
+   "wall_top_m": 2.52,
+   "height_source": "EA 1 m nDSM, median of 47 above-ground cells in the footprint"
+  },
+  {
+   "ring": [
+    [
      46.53,
      56.45
     ],
@@ -506,6 +974,42 @@
    "eaves_m_role_default": 8.4,
    "wall_top_m": 6.5,
    "height_source": "EA 1 m nDSM, median of 14 above-ground cells in the footprint"
+  },
+  {
+   "ring": [
+    [
+     -64.7,
+     -97.52
+    ],
+    [
+     -68.17,
+     -76.11
+    ],
+    [
+     -68.27,
+     -70.64
+    ],
+    [
+     -80.71,
+     -71.63
+    ],
+    [
+     -78.99,
+     -89.48
+    ],
+    [
+     -76.54,
+     -100.77
+    ]
+   ],
+   "role": "context",
+   "eaves_m": 6.84,
+   "ridge_m": 18.89,
+   "label": "134 New Kent Road",
+   "osm_id": "456050076",
+   "eaves_m_role_default": 8.4,
+   "wall_top_m": 4.0,
+   "height_source": "EA 1 m nDSM, median of 222 above-ground cells in the footprint"
   },
   {
    "ring": [
@@ -910,6 +1414,398 @@
    "eaves_m_role_default": 5.6,
    "wall_top_m": 12.63,
    "height_source": "EA 1 m nDSM, median of 234 above-ground cells in the footprint"
+  },
+  {
+   "ring": [
+    [
+     88.37,
+     -6.98
+    ],
+    [
+     88.87,
+     -30.55
+    ],
+    [
+     106.12,
+     -30.19
+    ],
+    [
+     105.62,
+     -6.61
+    ]
+   ],
+   "role": "context",
+   "eaves_m": 5.07,
+   "ridge_m": null,
+   "label": "Londis",
+   "osm_id": "960682872",
+   "eaves_m_role_default": 8.4,
+   "wall_top_m": 4.51,
+   "height_source": "EA 1 m nDSM, median of 329 above-ground cells in the footprint"
+  },
+  {
+   "ring": [
+    [
+     55.28,
+     -100.29
+    ],
+    [
+     60.14,
+     -99.93
+    ],
+    [
+     60.89,
+     -109.66
+    ],
+    [
+     56.01,
+     -110.02
+    ]
+   ],
+   "role": "context",
+   "eaves_m": 8.48,
+   "ridge_m": null,
+   "label": "",
+   "osm_id": "965439089",
+   "eaves_m_role_default": 8.4,
+   "wall_top_m": 8.16,
+   "height_source": "EA 1 m nDSM, median of 33 above-ground cells in the footprint"
+  },
+  {
+   "ring": [
+    [
+     50.41,
+     -100.66
+    ],
+    [
+     55.28,
+     -100.29
+    ],
+    [
+     56.01,
+     -110.02
+    ],
+    [
+     51.15,
+     -110.39
+    ]
+   ],
+   "role": "context",
+   "eaves_m": 8.39,
+   "ridge_m": null,
+   "label": "",
+   "osm_id": "965439090",
+   "eaves_m_role_default": 8.4,
+   "wall_top_m": 8.07,
+   "height_source": "EA 1 m nDSM, median of 37 above-ground cells in the footprint"
+  },
+  {
+   "ring": [
+    [
+     45.54,
+     -101.02
+    ],
+    [
+     50.41,
+     -100.66
+    ],
+    [
+     51.15,
+     -110.39
+    ],
+    [
+     46.28,
+     -110.75
+    ]
+   ],
+   "role": "context",
+   "eaves_m": 8.47,
+   "ridge_m": null,
+   "label": "",
+   "osm_id": "965439091",
+   "eaves_m_role_default": 8.4,
+   "wall_top_m": 8.16,
+   "height_source": "EA 1 m nDSM, median of 36 above-ground cells in the footprint"
+  },
+  {
+   "ring": [
+    [
+     40.67,
+     -101.39
+    ],
+    [
+     45.54,
+     -101.02
+    ],
+    [
+     46.28,
+     -110.75
+    ],
+    [
+     41.41,
+     -111.11
+    ]
+   ],
+   "role": "context",
+   "eaves_m": 8.5,
+   "ridge_m": null,
+   "label": "",
+   "osm_id": "965439092",
+   "eaves_m_role_default": 8.4,
+   "wall_top_m": 8.14,
+   "height_source": "EA 1 m nDSM, median of 35 above-ground cells in the footprint"
+  },
+  {
+   "ring": [
+    [
+     35.8,
+     -101.75
+    ],
+    [
+     40.67,
+     -101.39
+    ],
+    [
+     41.41,
+     -111.11
+    ],
+    [
+     36.54,
+     -111.48
+    ]
+   ],
+   "role": "context",
+   "eaves_m": 8.59,
+   "ridge_m": null,
+   "label": "",
+   "osm_id": "965439093",
+   "eaves_m_role_default": 8.4,
+   "wall_top_m": 8.23,
+   "height_source": "EA 1 m nDSM, median of 36 above-ground cells in the footprint"
+  },
+  {
+   "ring": [
+    [
+     20.29,
+     -77.84
+    ],
+    [
+     14.3,
+     -78.28
+    ],
+    [
+     13.7,
+     -70.34
+    ],
+    [
+     19.69,
+     -69.89
+    ]
+   ],
+   "role": "context",
+   "eaves_m": 13.0,
+   "ridge_m": null,
+   "label": "154 New Kent Road",
+   "osm_id": "965439094",
+   "eaves_m_role_default": 8.4,
+   "wall_top_m": 12.6,
+   "height_source": "EA 1 m nDSM, median of 34 above-ground cells in the footprint"
+  },
+  {
+   "ring": [
+    [
+     26.27,
+     -77.4
+    ],
+    [
+     20.29,
+     -77.84
+    ],
+    [
+     19.69,
+     -69.89
+    ],
+    [
+     25.68,
+     -69.45
+    ]
+   ],
+   "role": "context",
+   "eaves_m": 13.3,
+   "ridge_m": null,
+   "label": "156 New Kent Road",
+   "osm_id": "965439095",
+   "eaves_m_role_default": 8.4,
+   "wall_top_m": 12.73,
+   "height_source": "EA 1 m nDSM, median of 34 above-ground cells in the footprint"
+  },
+  {
+   "ring": [
+    [
+     32.26,
+     -76.96
+    ],
+    [
+     26.27,
+     -77.4
+    ],
+    [
+     25.68,
+     -69.45
+    ],
+    [
+     31.67,
+     -69.01
+    ]
+   ],
+   "role": "context",
+   "eaves_m": 13.57,
+   "ridge_m": null,
+   "label": "158 New Kent Road",
+   "osm_id": "965439096",
+   "eaves_m_role_default": 8.4,
+   "wall_top_m": 12.97,
+   "height_source": "EA 1 m nDSM, median of 34 above-ground cells in the footprint"
+  },
+  {
+   "ring": [
+    [
+     38.26,
+     -76.52
+    ],
+    [
+     32.26,
+     -76.96
+    ],
+    [
+     31.67,
+     -69.01
+    ],
+    [
+     37.66,
+     -68.57
+    ]
+   ],
+   "role": "context",
+   "eaves_m": 13.5,
+   "ridge_m": null,
+   "label": "160 New Kent Road",
+   "osm_id": "965439097",
+   "eaves_m_role_default": 8.4,
+   "wall_top_m": 12.81,
+   "height_source": "EA 1 m nDSM, median of 34 above-ground cells in the footprint"
+  },
+  {
+   "ring": [
+    [
+     44.25,
+     -76.07
+    ],
+    [
+     38.26,
+     -76.52
+    ],
+    [
+     37.66,
+     -68.57
+    ],
+    [
+     43.65,
+     -68.13
+    ]
+   ],
+   "role": "context",
+   "eaves_m": 13.56,
+   "ridge_m": null,
+   "label": "162 New Kent Road",
+   "osm_id": "965439098",
+   "eaves_m_role_default": 8.4,
+   "wall_top_m": 13.06,
+   "height_source": "EA 1 m nDSM, median of 31 above-ground cells in the footprint"
+  },
+  {
+   "ring": [
+    [
+     50.23,
+     -75.63
+    ],
+    [
+     44.25,
+     -76.07
+    ],
+    [
+     43.65,
+     -68.13
+    ],
+    [
+     49.64,
+     -67.68
+    ]
+   ],
+   "role": "context",
+   "eaves_m": 13.44,
+   "ridge_m": null,
+   "label": "164 New Kent Road",
+   "osm_id": "965439099",
+   "eaves_m_role_default": 8.4,
+   "wall_top_m": 12.93,
+   "height_source": "EA 1 m nDSM, median of 26 above-ground cells in the footprint"
+  },
+  {
+   "ring": [
+    [
+     56.22,
+     -75.19
+    ],
+    [
+     50.23,
+     -75.63
+    ],
+    [
+     49.64,
+     -67.68
+    ],
+    [
+     55.63,
+     -67.23
+    ]
+   ],
+   "role": "context",
+   "eaves_m": 13.84,
+   "ridge_m": null,
+   "label": "166 New Kent Road",
+   "osm_id": "965439100",
+   "eaves_m_role_default": 8.4,
+   "wall_top_m": 13.37,
+   "height_source": "EA 1 m nDSM, median of 12 above-ground cells in the footprint"
+  },
+  {
+   "ring": [
+    [
+     62.21,
+     -74.75
+    ],
+    [
+     56.22,
+     -75.19
+    ],
+    [
+     55.63,
+     -67.23
+    ],
+    [
+     61.61,
+     -66.79
+    ]
+   ],
+   "role": "context",
+   "eaves_m": 13.41,
+   "ridge_m": null,
+   "label": "168 New Kent Road",
+   "osm_id": "965439101",
+   "eaves_m_role_default": 8.4,
+   "wall_top_m": 12.75,
+   "height_source": "EA 1 m nDSM, median of 34 above-ground cells in the footprint"
   },
   {
    "ring": [
@@ -1889,6 +2785,33 @@
    "eaves_m_role_default": 5.6,
    "wall_top_m": 7.4,
    "height_source": "EA 1 m nDSM, median of 43 above-ground cells in the footprint"
+  },
+  {
+   "ring": [
+    [
+     -104.72,
+     43.7
+    ],
+    [
+     -104.15,
+     49.29
+    ],
+    [
+     -110.11,
+     49.88
+    ],
+    [
+     -110.67,
+     44.28
+    ]
+   ],
+   "role": "context",
+   "eaves_m": 8.4,
+   "ridge_m": null,
+   "label": "",
+   "osm_id": "1527966115",
+   "eaves_m_role_default": 8.4,
+   "height_source": "OSM role default - too little LiDAR cover to measure"
   }
  ],
  "new_kent_parade": {

@@ -434,17 +434,66 @@
    * and flat. That single test does most of the work of making it read as a
    * city rather than as terrain.
    */
+  // Per-footprint roof forms, derived from the measured surface inside each
+  // footprint and drawn by the buildings pass below.
+  var roofModel = [];
+  function roofHeight(rm, e, nn) {
+    if (!rm.pitched) return rm.ridge;
+    var d = Math.abs((e - rm.ec) * rm.ax[0] + (nn - rm.nc) * rm.ax[1]);
+    return rm.ridge - (rm.ridge - rm.eaves) * clamp(d / rm.half, 0, 1);
+  }
     if (LID) (function () {
     var cols = LID.cols, rows = LID.rows, n = cols * rows;
     var bin = atob(LID.data), h = new Float32Array(n), i, r, q;
     for (i = 0; i < n; i++) {
       h[i] = ((bin.charCodeAt(i * 2) | (bin.charCodeAt(i * 2 + 1) << 8)) / 100) - 0.5;
     }
+    // Everything from the vegetation classifier down reads the surface through
+    // at(). The classifier runs on the raw measurement; the renderer runs on a
+    // conditioned copy built below, so this points at whichever is current.
+    var surf = h;
     var at = function (rr, qq) {
       rr = rr < 0 ? 0 : rr >= rows ? rows - 1 : rr;
       qq = qq < 0 ? 0 : qq >= cols ? cols - 1 : qq;
-      return h[rr * cols + qq];
+      return surf[rr * cols + qq];
     };
+    var W = LID.west_offset_m, N = LID.north_offset_m;
+    // Which OSM footprint each cell falls in. A London terrace is one
+    // continuous LiDAR component, so tinting by component leaves the whole row
+    // reading as a single grey mass; the footprints are what actually separate
+    // one house from the next. Bounding boxes first, or this is 43 ring tests
+    // per cell.
+    var bldId = new Int16Array(n), bldTint = [], bboxes = [];
+    (function () {
+      var list = GEO.buildings || [];
+      list.forEach(function (b, bi) {
+        var ring = b.ring, e0 = Infinity, e1 = -Infinity, n0 = Infinity, n1 = -Infinity;
+        for (var vi = 0; vi < ring.length; vi++) {
+          if (ring[vi][0] < e0) e0 = ring[vi][0];
+          if (ring[vi][0] > e1) e1 = ring[vi][0];
+          if (ring[vi][1] < n0) n0 = ring[vi][1];
+          if (ring[vi][1] > n1) n1 = ring[vi][1];
+        }
+        bboxes.push([e0, e1, n0, n1]);
+        bldTint.push(hash("roof" + b.osm_id + b.role));
+      });
+      for (var rr = 0; rr < n; rr++) bldId[rr] = -1;
+      for (rr = 0; rr < rows; rr++) {
+        var nCell = N - rr - 0.5;
+        for (var qq = 0; qq < cols; qq++) {
+          var eCell = W + qq + 0.5;
+          for (var bi2 = 0; bi2 < list.length; bi2++) {
+            var bb = bboxes[bi2];
+            if (eCell < bb[0] || eCell > bb[1] || nCell < bb[2] || nCell > bb[3]) continue;
+            if (!pointInRing(list[bi2].ring, eCell, nCell)) continue;
+            bldId[rr * cols + qq] = bi2;
+            break;
+          }
+        }
+      }
+    })();
+
+
     function onParadeFace(east, north) {
       var parade = GEO.new_kent_parade;
       if (!parade || !parade.frontages) return false;
@@ -514,6 +563,20 @@
       var isVegComp = member.length >= 3 &&
                       relSum / member.length > 0.45 &&
                       flat / member.length < 0.34;
+      // A steeply pitched roof fails the flatness test for the same reason a
+      // canopy does: at 1 m sampling every cell on it is a step and almost none
+      // of it is flat. That is how the whole south side of New Kent Road - 47
+      // of 48 cells at 12.5 m - and the block on Harper Road came back as
+      // trees, were then inpainted away to ground, and had crowns drawn on top.
+      // A mapped building footprint is evidence the surface alone does not
+      // carry, so where a component sits mostly inside one it is a building.
+      if (isVegComp) {
+        var onFootprint = 0;
+        for (var fi2 = 0; fi2 < member.length; fi2++) {
+          if (bldId[member[fi2]] >= 0) onFootprint++;
+        }
+        if (onFootprint / member.length > 0.5) isVegComp = false;
+      }
       if (isVegComp) for (var mi = 0; mi < member.length; mi++) veg[member[mi]] = 1;
     }
     // A per-cell roughness test was tried on top of this and dropped. Measured
@@ -521,6 +584,419 @@
     // the component test already finds every tree there - while outlining every
     // roof edge and parapet in false canopy, taking the vegetated fraction from
     // 26% of above-ground cells to 44%. The component test stands alone.
+
+    /* ------------------------------------------- conditioning the surface
+     * The classifier above is right - the classification map shows clean
+     * building and canopy components - but a raw last-return surface still
+     * renders as rubble rather than as a roofscape. Three separate rendering
+     * artefacts do that, none of them a measurement problem:
+     *
+     *  1. Removing a canopy leaves a hole. Every cell around that hole then
+     *     sees a metre-plus break to nothing, emits an edge cap, and the quads
+     *     that would have joined it to its neighbours are skipped - so each
+     *     street tree stood in its own ring of loose tiles.
+     *  2. Where a wall meets the ground the 1 m sample straddles both and comes
+     *     back around 1.0-1.8 m. Drawn, that one-cell band haloes every
+     *     building and every tree in floating slabs.
+     *  3. Inside a single roof plane the surface still carries about +/-0.2 m
+     *     of noise. Flat-shaded at 1 m sampling that is the crumple which makes
+     *     a terrace read as scree.
+     *
+     * So the renderer works on a conditioned copy while the measurement itself
+     * is untouched. The heights the case turns on - parapets, setbacks, ridges,
+     * outlet-to-roofline - survive, because the smoothing step is a plane fit:
+     * it reproduces a sloping plane exactly and declines to touch anything it
+     * cannot fit, which is precisely the ridges, chimneys and parapets.
+     */
+    var hs = new Float32Array(h);
+    var shellQA = window.__shellQA = {};
+
+    // 1. Inpaint the canopy footprint with the ground it stands on. nDSM ground
+    //    is near zero, so the lowest known neighbour is the right fill: the
+    //    pavement continues under the tree instead of stopping at a hole.
+    (function () {
+      var known = new Uint8Array(n), kk, pass, rr, qq;
+      for (kk = 0; kk < n; kk++) known[kk] = veg[kk] ? 0 : 1;
+      for (pass = 0; pass < 12; pass++) {
+        var next = new Uint8Array(known), filled = 0;
+        for (rr = 0; rr < rows; rr++) {
+          for (qq = 0; qq < cols; qq++) {
+            var k0 = rr * cols + qq;
+            if (known[k0]) continue;
+            var lo = Infinity;
+            for (var dr = -1; dr <= 1; dr++) {
+              for (var dq = -1; dq <= 1; dq++) {
+                var r2 = rr + dr, q2 = qq + dq;
+                if (r2 < 0 || r2 >= rows || q2 < 0 || q2 >= cols) continue;
+                var k2 = r2 * cols + q2;
+                if (known[k2] && hs[k2] < lo) lo = hs[k2];
+              }
+            }
+            if (lo < Infinity) { hs[k0] = lo; next[k0] = 1; filled++; }
+          }
+        }
+        known = next;
+        if (!filled) break;
+      }
+      for (kk = 0; kk < n; kk++) if (!known[kk]) hs[kk] = 0;
+    })();
+
+    // 2. Collapse the mixed returns around the foot of anything tall. Two kinds:
+    //
+    //    - a cell under 1.8 m was never part of any classified component, so if
+    //      it is touching something more than 1.2 m taller it is the foot of
+    //      that wall and not a structure of its own;
+    //    - the low, ragged skirt of a canopy, which is what a last-return
+    //      surface leaves once the crown itself has gone.
+    //
+    //    The wall test has to read the RAW surface. Run against the inpainted
+    //    copy it finds nothing under a tree, because step 1 has just replaced
+    //    the canopy that would have triggered it - which is exactly how the
+    //    ring of loose tiles under every street tree survived the first fix.
+    (function () {
+      var src = new Float32Array(hs), moved = 0;
+      // vegetation dilated by two cells: the skirt reaches about that far
+      var near = new Uint8Array(n), rr, qq, dr, dq, r2, q2;
+      for (rr = 0; rr < rows; rr++) {
+        for (qq = 0; qq < cols; qq++) {
+          if (!veg[rr * cols + qq]) continue;
+          for (dr = -2; dr <= 2; dr++) {
+            for (dq = -2; dq <= 2; dq++) {
+              r2 = rr + dr; q2 = qq + dq;
+              if (r2 < 0 || r2 >= rows || q2 < 0 || q2 >= cols) continue;
+              near[r2 * cols + q2] = 1;
+            }
+          }
+        }
+      }
+      for (rr = 0; rr < rows; rr++) {
+        for (qq = 0; qq < cols; qq++) {
+          var k0 = rr * cols + qq, z0 = src[k0];
+          if (z0 < 0.45) continue;
+          var underCanopy = near[k0] === 1 && z0 < 3.0;
+          if (!underCanopy && z0 >= 1.8) continue;
+          var tall = false, lo = z0;
+          for (dr = -1; dr <= 1; dr++) {
+            for (dq = -1; dq <= 1; dq++) {
+              r2 = rr + dr; q2 = qq + dq;
+              if (r2 < 0 || r2 >= rows || q2 < 0 || q2 >= cols) continue;
+              var k2 = r2 * cols + q2;
+              if (h[k2] - z0 > 1.2) tall = true;
+              if (src[k2] < lo) lo = src[k2];
+            }
+          }
+          if (tall || underCanopy) { hs[k0] = lo; moved++; }
+        }
+      }
+      shellQA.fringe_collapsed = moved;
+    })();
+
+    // 3. Edge-preserving plane fit. Least squares over the 5x5 neighbours that
+    //    sit within 1.6 m of the centre - the same roof, not across a wall -
+    //    accepted only where the residual is small. A plane reproduces a pitch
+    //    exactly, so slopes, eaves and setbacks come through unchanged, while a
+    //    ridge or a chimney fits badly and is left as measured.
+    var slope = new Float32Array(n);
+    (function () {
+      var out = new Float32Array(hs), kept = 0;
+      for (var rr = 0; rr < rows; rr++) {
+        for (var qq = 0; qq < cols; qq++) {
+          var k0 = rr * cols + qq, z0 = hs[k0];
+          var m = 0, sx = 0, sy = 0, sxx = 0, sxy = 0, syy = 0,
+              sz = 0, szx = 0, szy = 0, dr, dq, r2, q2, zv;
+          for (dr = -2; dr <= 2; dr++) {
+            for (dq = -2; dq <= 2; dq++) {
+              r2 = rr + dr; q2 = qq + dq;
+              if (r2 < 0 || r2 >= rows || q2 < 0 || q2 >= cols) continue;
+              zv = hs[r2 * cols + q2];
+              if (Math.abs(zv - z0) > 1.6) continue;
+              m++; sx += dq; sy += dr;
+              sxx += dq * dq; sxy += dq * dr; syy += dr * dr;
+              sz += zv; szx += zv * dq; szy += zv * dr;
+            }
+          }
+          if (m < 9) continue;
+          // z = a + b.dq + c.dr, solved by Cramer on the normal equations
+          var c11 = sxx * syy - sxy * sxy,
+              c12 = sx * syy - sxy * sy,
+              c13 = sx * sxy - sxx * sy;
+          var det = m * c11 - sx * c12 + sy * c13;
+          if (Math.abs(det) < 1e-6) continue;
+          var a = (sz * c11 - sx * (szx * syy - sxy * szy)
+                            + sy * (szx * sxy - sxx * szy)) / det;
+          var b = (m * (szx * syy - sxy * szy) - sz * c12
+                            + sy * (sx * szy - szx * sy)) / det;
+          var cc = (m * (sxx * szy - sxy * szx) - sx * (sx * szy - szx * sy)
+                            + sz * c13) / det;
+          var res = 0;
+          for (dr = -2; dr <= 2; dr++) {
+            for (dq = -2; dq <= 2; dq++) {
+              r2 = rr + dr; q2 = qq + dq;
+              if (r2 < 0 || r2 >= rows || q2 < 0 || q2 >= cols) continue;
+              zv = hs[r2 * cols + q2];
+              if (Math.abs(zv - z0) > 1.6) continue;
+              var e0 = zv - (a + b * dq + cc * dr);
+              res += e0 * e0;
+            }
+          }
+          slope[k0] = Math.sqrt(b * b + cc * cc);
+          if (Math.sqrt(res / m) > 0.40) continue;
+          out[k0] = z0 + 0.85 * (a - z0);
+          kept++;
+        }
+      }
+      hs = out;
+      shellQA.plane_fitted = kept;
+    })();
+    // Render the conditioned surface from here down. The classifier, the crown
+    // extraction and every published height still read the raw measurement.
+    surf = hs;
+
+    /* --------------------------------------- roofs authored from the footprint
+     * The 1 m surface is excellent height evidence and poor architecture. Read
+     * as a hillshade the block comes back soft: rounded corners, wandering
+     * eaves, a roofscape that renders as scree rather than as houses. That is
+     * what the review was looking at. The footprints are the opposite - straight
+     * and rectilinear, but with no height in them at all.
+     *
+     * So each one is given the plan and the surface is asked for the rest.
+     * Nothing here is assumed. A roof is only pitched where
+     * attach_lidar_heights() measured a p90 more than 1.2 m above the median;
+     * eaves come from the p20 (the lowest roof plateau), the ridge from the
+     * p90, and the ridge runs whichever way the measured heights inside that
+     * footprint actually say it runs. Where the evidence says flat, it is drawn
+     * flat at the measured height.
+     *
+     * The home and the receptor homes are excluded: they are drawn from the
+     * 1:50 plan and from photographs, which is better than either input here.
+     */
+    (function () {
+      var list = GEO.buildings || [];
+      var explicit = {};
+      (GEO.receptor_homes || []).forEach(function (rh) { explicit[String(rh.osm_id)] = 1; });
+      // Instrumenting the render, not the data, is what found every bug in
+      // this block. window.__roofQA[i] carries the model for footprint i, or
+      // the reason there is not one.
+      var why = [];
+      list.forEach(function (b, bi) {
+        roofModel[bi] = null;
+        why[bi] = "ok";
+        // Only footprints the buildings pass will actually draw. A model on one
+        // it skips still suppresses the shell underneath it, which punches a
+        // hole in the surface exactly where a building should be - it did, at
+        // the south edge, for the far side of New Kent Road.
+        if (explicit[String(b.osm_id)] || !inRenderWindow(b.ring) || ringArea(b.ring) < 6) {
+          why[bi] = "not drawn"; return;
+        }
+        if ((GEO.receptor_homes || []).some(function (rh) {
+              return rh.replace_osm_walls && String(rh.osm_id) === String(b.osm_id);
+            })) return;
+        // Above-ground cells only, and the same 1.8 m cut and 35 % coverage
+        // rule that attach_lidar_heights() uses. Several of these footprints
+        // enclose a yard or a light well; counting those cells drags the fit
+        // down into a basin and puts the roof metres below where it stands.
+        var cells = [], sumE = 0, sumN = 0, within = 0;
+        for (var rr = 0; rr < rows; rr++) {
+          for (var qq = 0; qq < cols; qq++) {
+            var k0 = rr * cols + qq;
+            if (bldId[k0] !== bi) continue;
+            within++;
+            if (hs[k0] <= 1.8) continue;
+            var e0 = W + qq + 0.5, n0 = N - rr - 0.5;
+            cells.push([k0, e0, n0, hs[k0]]);
+            sumE += e0; sumN += n0;
+          }
+        }
+        if (cells.length < 8 || cells.length / Math.max(within, 1) < 0.35) {
+          why[bi] = "coverage " + cells.length + "/" + within; return;
+        }
+        var ec = sumE / cells.length, nc = sumN / cells.length;
+
+        // Principal axes of the measured roof area, not of the ring: an L-plan
+        // footprint's ring centroid can sit outside the building.
+        var see = 0, snn = 0, sen = 0, ci;
+        for (ci = 0; ci < cells.length; ci++) {
+          var de = cells[ci][1] - ec, dn = cells[ci][2] - nc;
+          see += de * de; snn += dn * dn; sen += de * dn;
+        }
+        see /= cells.length; snn /= cells.length; sen /= cells.length;
+        var ang = 0.5 * Math.atan2(2 * sen, see - snn);
+        var axes = [[Math.cos(ang), Math.sin(ang)], [-Math.sin(ang), Math.cos(ang)]];
+
+        // Which way does the ridge run, and how steeply? A pitched roof loses
+        // height with distance from its ridge line, so regress height on that
+        // distance along both axes. The steeper fall is the slope direction,
+        // and the same regression hands back the roof itself: the intercept is
+        // the ridge height and the fall times the half width is the eaves.
+        //
+        // This replaces a p90-minus-median test, which cannot see the pitch on
+        // a narrow footprint - across a 5 m terrace slice the two percentiles
+        // are less than a metre apart on a perfectly ordinary roof, so thirteen
+        // of the fifteen New Kent Road front ranges came back flat.
+        var fall = [0, 0], top = [0, 0], reach = [0, 0];
+        for (var ai = 0; ai < 2; ai++) {
+          var ax = axes[ai], sd = 0, sdd = 0, sz2 = 0, szd = 0, mm = cells.length, far = 0.5;
+          for (ci = 0; ci < cells.length; ci++) {
+            var d0 = Math.abs((cells[ci][1] - ec) * ax[0] + (cells[ci][2] - nc) * ax[1]);
+            sd += d0; sdd += d0 * d0; sz2 += cells[ci][3]; szd += cells[ci][3] * d0;
+            if (d0 > far) far = d0;
+          }
+          var den = mm * sdd - sd * sd;
+          var gr = Math.abs(den) < 1e-6 ? 0 : (mm * szd - sd * sz2) / den;
+          fall[ai] = -gr;
+          top[ai] = (sz2 - gr * sd) / mm;
+          reach[ai] = far;
+        }
+        var si = fall[0] > fall[1] ? 0 : 1;
+        var slopeAxis = axes[si];
+
+        var half = reach[si], grad = fall[si];
+        var lvl = cells.map(function (cv) { return cv[3]; })
+                       .sort(function (a2, b2) { return a2 - b2; });
+        // Between about 10 and 55 degrees is a roof. Below that it is a flat
+        // deck read through noise; above it, a chimney or a lift overrun has
+        // dragged the fit up and a tent would be a spike.
+        var pitched = grad > 0.18 && grad < 1.40 && grad * half > 0.85;
+        // The eaves stay tied to wall_top_m - the p20 of the same cells, and
+        // the height the walls have always been built to - so the roof sits on
+        // the wall rather than floating off a regression intercept.
+        var eavesM = pitched
+          ? (b.wall_top_m !== null && b.wall_top_m !== undefined
+               ? b.wall_top_m : lvl[Math.floor(lvl.length * 0.2)])
+          : lvl[Math.floor(lvl.length * 0.55)];
+        var ridgeM = pitched
+          ? clamp(top[si], eavesM + 0.6, eavesM + 1.4 * half)
+          : eavesM;
+        // How well does that actually describe the roof? Score the tent against
+        // the cells it came from, score a flat deck the same way, and take the
+        // better - then, if even the better one is more than 2.5 m out, author
+        // nothing. A footprint holding several structures at different levels
+        // has no single roof, and the measured surface, plateau-snapped below,
+        // is a truer answer there than a plane through the middle of it.
+        function misfit(rg, ev, isPitched) {
+          var acc = 0, cj;
+          for (cj = 0; cj < cells.length; cj++) {
+            var dq2 = Math.abs((cells[cj][1] - ec) * slopeAxis[0] +
+                               (cells[cj][2] - nc) * slopeAxis[1]);
+            var mz = isPitched ? rg - (rg - ev) * clamp(dq2 / half, 0, 1) : rg;
+            acc += (cells[cj][3] - mz) * (cells[cj][3] - mz);
+          }
+          return Math.sqrt(acc / cells.length);
+        }
+        var flatZ = lvl[Math.floor(lvl.length * 0.55)];
+        var flatErr = misfit(flatZ, flatZ, false);
+        var pitchErr = pitched ? misfit(ridgeM, eavesM, true) : Infinity;
+        if (pitchErr > flatErr) {
+          pitched = false;
+          eavesM = ridgeM = flatZ;
+        }
+        // The cut is generous because a big block genuinely has more than one
+        // roof on it and no single plane will ever score well; what it has to
+        // exclude is a footprint that spans two buildings at different heights,
+        // where the plane lands between them and is wrong everywhere.
+        if (Math.min(pitchErr, flatErr) > 3.4) {
+          why[bi] = "misfit " + Math.min(pitchErr, flatErr).toFixed(1); return;
+        }
+        roofModel[bi] = {
+          pitched: pitched,
+          eaves: eavesM,
+          ridge: ridgeM,
+          ec: ec, nc: nc, ax: slopeAxis, half: half,
+          grad: grad, fit: Math.min(pitchErr, flatErr), cells: cells.length
+        };
+      });
+
+      window.__roofQA = roofModel.map(function (m2, mi) {
+        var row = { i: mi, role: list[mi].role, label: list[mi].label, why: why[mi] };
+        if (!m2) return row;
+        row.form = m2.pitched ? "pitched" : "flat";
+        row.eaves = +m2.eaves.toFixed(2);
+        row.ridge = +m2.ridge.toFixed(2);
+        row.ridge_bearing_deg = +(Math.atan2(m2.ax[0], m2.ax[1]) * 180 / Math.PI).toFixed(0);
+        row.pitch_m_per_m = +m2.grad.toFixed(2);
+        row.rms_vs_measured_m = +m2.fit.toFixed(2);
+        row.cells = m2.cells;
+        return row;
+      });
+    })();
+    /* ------------------------------------- plateaus on the unmapped mass
+     * About a fifth of the built mass in the window has no OSM footprint - back
+     * additions, bin stores, garages, the outbuildings behind the terraces. It
+     * still has to be drawn, and the plane fit alone leaves it reading as
+     * rubble because there is no plan to straighten it against.
+     *
+     * What these actually are is flat-roofed, usually at one or two levels. So
+     * each connected patch is asked what levels it has - a histogram of its own
+     * heights, modes taken greedily - and every cell is snapped to its nearest
+     * one. A single-storey shed becomes a shed; a two-level rear addition keeps
+     * both levels and the step between them. Nothing is invented: the levels are
+     * the ones the surface measured, and only the noise between them goes.
+     */
+    (function () {
+      var seen = new Uint8Array(n), snapped = 0, patches = 0;
+      for (var k0 = 0; k0 < n; k0++) {
+        if (seen[k0] || veg[k0] || hs[k0] <= 1.8) continue;
+        if (bldId[k0] >= 0 && roofModel[bldId[k0]]) continue;
+        var stack = [k0], mem = [];
+        seen[k0] = 1;
+        while (stack.length) {
+          var kk = stack.pop();
+          mem.push(kk);
+          var rr = (kk / cols) | 0, qq = kk % cols;
+          var nb = [rr > 0 ? kk - cols : -1, rr < rows - 1 ? kk + cols : -1,
+                    qq > 0 ? kk - 1 : -1, qq < cols - 1 ? kk + 1 : -1];
+          for (var ni = 0; ni < 4; ni++) {
+            var nk = nb[ni];
+            if (nk < 0 || seen[nk] || veg[nk] || hs[nk] <= 1.8) continue;
+            if (bldId[nk] >= 0 && roofModel[bldId[nk]]) continue;
+            seen[nk] = 1; stack.push(nk);
+          }
+        }
+        if (mem.length < 4) continue;
+        patches++;
+        // Greedy modes at 0.25 m resolution, each claiming everything within
+        // 0.7 m of it, so two levels a metre apart stay two levels.
+        var hist = {}, mi, bin;
+        for (mi = 0; mi < mem.length; mi++) {
+          bin = Math.round(hs[mem[mi]] * 4);
+          hist[bin] = (hist[bin] || 0) + 1;
+        }
+        var levels = [], claimed = new Uint8Array(mem.length), left = mem.length, guard = 0;
+        while (left > 0 && guard++ < 8) {
+          var bestBin = null, bestCount = 0;
+          for (bin in hist) {
+            if (hist[bin] > bestCount) { bestCount = hist[bin]; bestBin = +bin; }
+          }
+          if (bestBin === null) break;
+          var lvl = bestBin / 4, sum = 0, cnt = 0;
+          for (mi = 0; mi < mem.length; mi++) {
+            if (claimed[mi] || Math.abs(hs[mem[mi]] - lvl) > 0.7) continue;
+            sum += hs[mem[mi]]; cnt++;
+          }
+          if (!cnt) { delete hist[bestBin]; continue; }
+          var level = sum / cnt;
+          levels.push(level);
+          for (mi = 0; mi < mem.length; mi++) {
+            if (claimed[mi] || Math.abs(hs[mem[mi]] - level) > 0.7) continue;
+            claimed[mi] = 1; left--;
+            bin = Math.round(hs[mem[mi]] * 4);
+            if (hist[bin]) { hist[bin]--; if (!hist[bin]) delete hist[bin]; }
+          }
+        }
+        if (!levels.length) continue;
+        for (mi = 0; mi < mem.length; mi++) {
+          var z0 = hs[mem[mi]], best = levels[0], bd = Math.abs(z0 - best);
+          for (var li = 1; li < levels.length; li++) {
+            var d1 = Math.abs(z0 - levels[li]);
+            if (d1 < bd) { bd = d1; best = levels[li]; }
+          }
+          if (bd > 1.6) continue;   // a chimney or an aerial keeps its height
+          hs[mem[mi]] = best; snapped++;
+        }
+      }
+      shellQA.plateau_patches = patches;
+      shellQA.plateau_cells = snapped;
+    })();
 
     // Cells beside a genuine height break keep a flat half-cell cap; roof and
     // ground interiors are joined as a continuous triangular surface below.
@@ -559,15 +1035,39 @@
       }
     }
 
-    var W = LID.west_offset_m, N = LID.north_offset_m;
     var pos = [], col = [], nor = [];
     // Roofs must not share a cream with the ground or the block reads as
     // terrain. Slate tops, brick skirts, dark yards.
     var SLATE = new THREE.Color(0x3d434a), SLATE_EDGE = new THREE.Color(0x2f343a);
+    var FELT = new THREE.Color(0x4b4d50);
     var WALL = new THREE.Color(0x6d5646), GROUND = new THREE.Color(0x2a2c30);
     var YARD = new THREE.Color(0x3a3c40);
+    var LOWMASS = new THREE.Color(0x565049);
     var VEG_LO = new THREE.Color(0x3a5630), VEG_HI = new THREE.Color(0x668246);
     var c = new THREE.Color(), wc = new THREE.Color();
+
+
+    // Roof surface by measured pitch: a flat roof in this block is mineral felt
+    // or asphalt and a pitched one is London slate, and they are genuinely
+    // different colours. The per-house offset is deterministic, so a terrace
+    // reads as a row of houses rather than one continuous slab, and it is the
+    // same on every reload.
+    function roofColour(out, k, z) {
+      // Under about 3.5 m with no footprint under it, this is a boundary wall,
+      // a bin store or a fence line, not a roof. Given the pale slate ramp they
+      // read as debris scattered over the ground; given a brick wall's colour
+      // they read as what they are and stop competing with the roofscape.
+      if (bldId[k] < 0 && z < 3.6) {
+        out.copy(LOWMASS).offsetHSL(0, 0, (hash("lm" + k) - 0.5) * 0.05);
+        return out;
+      }
+      var pitch = clamp(slope[k] / 0.55, 0, 1);
+      out.copy(FELT).lerp(SLATE, pitch);
+      var bi = bldId[k];
+      var t = (bi >= 0 ? bldTint[bi] : hash("comp" + (k % 97))) - 0.5;
+      out.offsetHSL(t * 0.05, t * 0.10, t * 0.115);
+      return out;
+    }
 
     function push(x1, y1, z1, x2, y2, z2, x3, y3, z3, cr, cg, cb, nx, ny, nz) {
       pos.push(x1, y1, z1, x2, y2, z2, x3, y3, z3);
@@ -577,7 +1077,7 @@
 
     for (r = 0; r < rows; r++) {
       for (q = 0; q < cols; q++) {
-        var k = r * cols + q, y = h[k];
+        var k = r * cols + q, y = hs[k];
         var x0 = W + q, x1 = x0 + 1, northCell = N - r,
             zz0 = -northCell, zz1 = zz0 + 1;
         // Keep the useful block around the site. The previous full 300 x 260 m
@@ -599,6 +1099,10 @@
             inReceptorDetail(x0 + 0.5, northCell) ||
             onParadeFace(x0 + 0.5, northCell) ||
             onCarriageway(x0 + 0.5, northCell, y)) continue;
+        // A footprint with an authored roof owns its own ground. Drawing the
+        // measured cells there as well is the double-build that put two copies
+        // of every terrace in the scene the last time these were mixed.
+        if (bldId[k] >= 0 && roofModel[bldId[k]]) continue;
         var isVeg = veg[k] === 1;
         // Vegetation is rendered as clustered crowns below. Treating every
         // LiDAR canopy cell as a roof with vertical skirts produced tall green
@@ -607,7 +1111,7 @@
         var grain = (hash(k) - 0.5) * 0.03;
         if (y < 0.9) c.copy(GROUND);
         else if (y < 1.8) c.copy(YARD);
-        else c.copy(edge[k] ? SLATE_EDGE : SLATE);
+        else { roofColour(c, k, y); if (edge[k]) c.lerp(SLATE_EDGE, 0.45); }
         var a0 = ao[k];
         var cr = clamp((c.r + grain) * a0, 0, 1), cg = clamp((c.g + grain) * a0, 0, 1),
             cb = clamp((c.b + grain * 0.7) * a0, 0, 1);
@@ -617,7 +1121,7 @@
         }
 
         // vertical skirts down to any lower neighbour
-        wc.copy(isVeg ? VEG_LO : WALL);
+        wc.copy(isVeg ? VEG_LO : (bldId[k] < 0 && y < 3.6 ? LOWMASS : WALL));
         var wr = clamp(wc.r + grain, 0, 1), wg = clamp(wc.g + grain, 0, 1),
             wb = clamp(wc.b + grain, 0, 1);
         var e = at(r, q + 1);
@@ -653,6 +1157,7 @@
         if (pointInRing(GEO.home.ring, xe, nc) ||
             pointInRing(GEO.home.garden_ring, xe, nc) ||
             inReceptorDetail(xe, nc) || onParadeFace(xe, nc)) continue;
+        if (bldId[r * cols + q] >= 0 && roofModel[bldId[r * cols + q]]) continue;
         var h00 = at(r, q), h10 = at(r, q + 1), h01 = at(r + 1, q), h11 = at(r + 1, q + 1);
         if (veg[r * cols + q] || veg[r * cols + q + 1] ||
             veg[(r + 1) * cols + q] || veg[(r + 1) * cols + q + 1]) continue;
@@ -662,7 +1167,7 @@
         if (onCarriageway(xe, nc, av)) continue;
         if (av < 0.9) c.copy(GROUND);
         else if (av < 1.8) c.copy(YARD);
-        else c.copy(SLATE).offsetHSL(0, 0, (hash(r + ":" + q) - 0.5) * 0.04);
+        else roofColour(c, r * cols + q, av).offsetHSL(0, 0, (hash(r + ":" + q) - 0.5) * 0.025);
         var aI = (ao[r * cols + q] + ao[r * cols + q + 1] +
                   ao[(r + 1) * cols + q] + ao[(r + 1) * cols + q + 1]) / 4;
         var sr = clamp(c.r * aI, 0, 1), sg = clamp(c.g * aI, 0, 1), sb = clamp(c.b * aI, 0, 1);
@@ -825,6 +1330,98 @@
     color: 0xffffff, map: windowTexture(), roughness: 0.34, metalness: 0.08,
     emissive: 0xffc477, emissiveIntensity: 0.0
   });
+  /* ------------------------------------------------------- authored roofs
+   * A footprint plus a measured eaves, ridge and ridge direction is enough to
+   * draw the roof itself rather than the 1 m samples of it, which is what the
+   * outer block needed: straight eaves, square corners and a single plane per
+   * slope instead of a field of one-metre facets.
+   *
+   * Flat roofs get a parapet, because every flat roof in this block has one and
+   * without it a flat roof and a yard are the same rectangle from above.
+   */
+  // White base: the per-roof colour arrives in the vertex attribute, and
+  // multiplying two dark greys together turned the whole block into voids.
+  var ROOF_MAT = new THREE.MeshStandardMaterial({
+    color: 0xffffff, roughness: 0.92, metalness: 0.0, vertexColors: true
+  });
+  var PARAPET_MAT = new THREE.MeshStandardMaterial({
+    color: 0x7a6a58, roughness: 0.93, side: THREE.DoubleSide
+  });
+  var PARAPET_H = 0.42;
+
+  // Sutherland-Hodgman against the half-plane on one side of the ridge, so a
+  // pitched roof is two flat polygons rather than one folded triangulation.
+  function clipHalf(ring, ec, nc, ax, keepPositive) {
+    var out = [], i, j, cur, prv, dc, dp;
+    function sd(p) { return (p[0] - ec) * ax[0] + (p[1] - nc) * ax[1]; }
+    for (i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      cur = ring[i]; prv = ring[j];
+      dc = sd(cur) * (keepPositive ? 1 : -1);
+      dp = sd(prv) * (keepPositive ? 1 : -1);
+      if (dc >= 0) {
+        if (dp < 0) {
+          var t0 = dp / (dp - dc);
+          out.push([prv[0] + (cur[0] - prv[0]) * t0, prv[1] + (cur[1] - prv[1]) * t0]);
+        }
+        out.push(cur);
+      } else if (dp >= 0) {
+        var t1 = dp / (dp - dc);
+        out.push([prv[0] + (cur[0] - prv[0]) * t1, prv[1] + (cur[1] - prv[1]) * t1]);
+      }
+    }
+    return out.length >= 3 ? out : null;
+  }
+
+  function roofSlab(group, ring, rm, tint) {
+    var pieces = rm.pitched
+      ? [clipHalf(ring, rm.ec, rm.nc, rm.ax, true), clipHalf(ring, rm.ec, rm.nc, rm.ax, false)]
+      : [ring];
+    pieces.forEach(function (poly) {
+      if (!poly) return;
+      var g = new THREE.ShapeGeometry(shapeFrom(poly));
+      g.rotateX(-Math.PI / 2);
+      // ShapeGeometry lays the polygon flat; lifting each vertex onto the roof
+      // plane keeps it planar because the height is linear in the distance from
+      // the ridge, and this side of the ridge never crosses it.
+      var pa = g.attributes.position;
+      for (var vi = 0; vi < pa.count; vi++) {
+        pa.setY(vi, roofHeight(rm, pa.getX(vi), -pa.getZ(vi)));
+      }
+      pa.needsUpdate = true;
+      g.computeVertexNormals();
+      var cbuf = new Float32Array(pa.count * 3);
+      for (vi = 0; vi < pa.count; vi++) {
+        cbuf[vi * 3] = tint.r; cbuf[vi * 3 + 1] = tint.g; cbuf[vi * 3 + 2] = tint.b;
+      }
+      g.setAttribute("color", new THREE.Float32BufferAttribute(cbuf, 3));
+      var mesh = new THREE.Mesh(g, ROOF_MAT);
+      mesh.castShadow = true; mesh.receiveShadow = true;
+      group.add(mesh);
+    });
+  }
+
+  // Closes the roof against the walls: zero height along an eaves edge, a gable
+  // triangle at each end of a pitched roof, and the parapet upstand on a flat
+  // one. Drawn as a ring of quads so it works for any footprint shape.
+  function roofBand(group, ring, rm, base, lift, material) {
+    var pos = [], i, j, a, b, ya, yb;
+    for (i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      a = ring[j]; b = ring[i];
+      ya = roofHeight(rm, a[0], a[1]) + lift;
+      yb = roofHeight(rm, b[0], b[1]) + lift;
+      if (ya - base < 0.02 && yb - base < 0.02) continue;
+      pos.push(a[0], base, -a[1], b[0], base, -b[1], a[0], ya, -a[1]);
+      pos.push(b[0], base, -b[1], b[0], yb, -b[1], a[0], ya, -a[1]);
+    }
+    if (!pos.length) return;
+    var g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.computeVertexNormals();
+    var mesh = new THREE.Mesh(g, material);
+    mesh.castShadow = true; mesh.receiveShadow = true;
+    group.add(mesh);
+  }
+
   function visualRing(b) {
     // OSM joins 74–75 to the western neighbour. The supplied passage photo
     // shows a genuine open gap towards County Street, so pull that neighbour's
@@ -838,18 +1435,17 @@
     }
     return b.ring;
   }
-  // The LiDAR shell is suppressed across the central block and drawn everywhere
-  // else. Extruding the OSM footprints everywhere therefore double-built the
-  // outer ring: two copies of the same terrace, with the procedural windows
-  // floating clear of whichever surface lost the depth test.
-  function inCentralBlock(ring) {
+  // The footprints reach further than the scene draws, so clip them to the same
+  // window as the measured shell rather than leaving a ring of buildings
+  // standing on nothing beyond the edge of the surface.
+  function inRenderWindow(ring) {
     var ex = 0, nn = 0, k;
     for (k = 0; k < ring.length; k++) { ex += ring[k][0]; nn += ring[k][1]; }
     ex /= ring.length; nn /= ring.length;
-    return ex > -68 && ex < 58 && nn > -41 && nn < 31;
+    return ex > -103 && ex < 83 && nn > -80 && nn < 72;
   }
-  GEO.buildings.forEach(function (b) {
-    if (LID && !inCentralBlock(b.ring)) return;
+  GEO.buildings.forEach(function (b, bIndex) {
+    if (LID && !inRenderWindow(b.ring)) return;
     if (ringArea(b.ring) < 6) return;
     var replaced = (GEO.receptor_homes || []).some(function (home) {
       return home.replace_osm_walls && String(home.osm_id) === String(b.osm_id);
@@ -860,12 +1456,22 @@
     base.offsetHSL((jitter - 0.5) * 0.03, (jitter - 0.5) * 0.05, (jitter - 0.5) * 0.10);
     var eaves = b.eaves_m || 7;
     var displayRing = visualRing(b);
-    // Clean division of labour: the OSM footprint supplies WALLS, extruded to
-    // the lowest roof plateau in the LiDAR, and the measured surface supplies
-    // every roof above that. A single box drawn to the median roof swallowed
-    // real setbacks - the neighbouring terrace at 12.6 m sat 1.7 m inside a
-    // block whose median roof is 15.3 m, taking its monitor with it.
-    var wallTop = Math.max(1.0, (b.wall_top_m || eaves) - 0.15);
+    // Clean division of labour: the OSM footprint supplies the PLAN and the
+    // measured surface supplies every height on it. Where the surface has
+    // enough cells inside the footprint to fit a roof, the walls stop at that
+    // roof's eaves and roofSlab() draws the rest; where it has not, they run to
+    // the lowest measured roof plateau as before and the shell covers the top.
+    // A single box drawn to the median roof swallowed real setbacks - the
+    // neighbouring terrace at 12.6 m sat 1.7 m inside a block whose median roof
+    // is 15.3 m, taking its monitor with it.
+    var rm = roofModel[bIndex];
+    // Brick stops just under the roof and roofBand() closes the gap. Running it
+    // exactly to the eaves put the extrusion's own top cap in the same plane as
+    // the roof, and the z-fight is what left half the block roofed in brick.
+    // Without a model the shell draws the roof, and the extrusion's own top cap
+    // has to stay clear under it or the block ends up capped in brick.
+    var wallTop = rm ? Math.max(1.0, (rm.pitched ? rm.eaves : rm.ridge) - 0.28)
+                     : Math.max(1.0, (b.wall_top_m || eaves) - 0.70);
     var geo = new THREE.ExtrudeGeometry(shapeFrom(displayRing),
               { depth: wallTop, bevelEnabled: false });
     geo.rotateX(-Math.PI / 2);
@@ -884,6 +1490,17 @@
     // not what a terrace roof looks like - and the measured 1 m surface now
     // draws every roof, including the pitches, hips and setbacks that are
     // actually there.
+
+    if (rm) {
+      // Slate on the pitches, mineral felt on the decks, and a deterministic
+      // offset per house so a terrace is a row rather than one long slab.
+      var roofTint = new THREE.Color(rm.pitched ? 0x464a50 : 0x424549);
+      roofTint.offsetHSL((jitter - 0.5) * 0.06, (jitter - 0.5) * 0.11, (jitter - 0.5) * 0.085);
+      roofSlab(bldGroup, displayRing, rm, roofTint);
+      // Flat roof: a brick parapet standing proud of the deck. Pitched: the
+      // gable ends, which are the same band with nothing to lift.
+      roofBand(bldGroup, displayRing, rm, wallTop, rm.pitched ? 0 : PARAPET_H, PARAPET_MAT);
+    }
 
     // Generic windows used to be separate box meshes tacked onto each facade.
     // They repeatedly ended up detached - floating over the carriageway with
@@ -2548,6 +3165,16 @@
     if (selector) selector.value = name;
   }
   window.__goto = goto;
+  // Arbitrary-camera hook for headless QA. Setting camera.position directly is
+  // useless here - applyCam() lerps it back to `want` on the next frame - so a
+  // QA still has to go through the same state the UI drives.
+  window.__setView = function (t, r, phi, th) {
+    want.t.set(t[0], t[1], t[2]);
+    want.s.radius = r; want.s.phi = phi; want.s.theta = th;
+    target.copy(want.t);
+    sph.radius = r; sph.phi = phi; sph.theta = th;
+    applyCam();
+  };
 
   /* -------------------------------------------------------------------- time */
   var urlState = new URLSearchParams(window.location.search);

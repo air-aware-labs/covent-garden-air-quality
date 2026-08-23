@@ -40,6 +40,17 @@ The shop openings, colours and exact divisions are illustrative rather than a
 measured elevation; OSM fixes the wall line and LiDAR remains the roof-height
 context.
 
+Beyond the monitored plots the surrounding block is drawn from its mapped
+footprints with every height read off the EA 1 m surface. The footprint gives
+the plan; the surface gives the eaves, the ridge and which way the ridge runs.
+A roof is only drawn pitched where the measured heights inside that footprint
+fall away from a ridge line, and only flat where they do not; where no single
+roof describes the footprint, or where there is no footprint at all, the
+measured surface is drawn directly instead. The 1 m samples are excellent
+height evidence and poor architecture — read literally they render a terrace as
+scree — so this keeps the measured heights while letting the mapped plan supply
+the straight eaves and square corners that the sampling cannot.
+
 Animated road traffic follows UK left-hand running. Vehicles travelling east
 use the north carriageway and those travelling west use the south carriageway;
 buses and lorries are kept to the nearside lane.
