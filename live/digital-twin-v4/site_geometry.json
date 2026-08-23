@@ -3512,6 +3512,7 @@
      "flush": true
     }
    ],
+   "solar_panel_note": "Two panels, as photographed on 19 August 2026. The pitched roof under them runs on east to the party wall; the panels do not, and the bare eastern end of the roof is deliberate rather than unfinished.",
    "screening_note": "The panels are fixed flush to the pitched roof on the source-facing south side of the bamboo screen, so they carry the roof's own 30 degree angle. The garden is set back on the higher 8.20 m deck to the north. The screen therefore interrupts the lower direct view toward the 173 flue.",
    "house_relationship_note": "The light-brick gabled 81a house runs the full width of its plot: west to a shared party wall with the adjoining house, east to the party wall with the intervening neighbour. Its broad south rear wall carries two large windows so it reads as a house rather than a detached blank slab. The pitched roof covers the original 7.30 m of it; the eastern end is flat at eaves level and carries the raised garden and the solar slope. The bamboo run still terminates at the house on its west end instead of wrapping around it.",
    "provenance": "The 81/81a OSM plot and Environment Agency 1 m LiDAR context. The pitched solar roof, house, terminating screen and raised garden are read from the 19 August photographs and set out on the plot grid after the site owner's 21 August corrections; approximate, not surveyed."
@@ -3524,8 +3525,8 @@
    "replace_osm_walls": false,
    "ring": [
     [
-     -30.82,
-     -4.74
+     -35.31,
+     -5.45
     ],
     [
      -28.1,
@@ -3536,14 +3537,14 @@
      -12.51
     ],
     [
-     -29.52,
-     -12.94
+     -34.01,
+     -13.65
     ]
    ],
    "suppress_lidar_ring": [
     [
-     -31.3,
-     -4.1
+     -35.9,
+     -4.85
     ],
     [
      -27.55,
@@ -3554,18 +3555,18 @@
      -13.05
     ],
     [
-     -30.0,
-     -13.6
+     -34.6,
+     -14.3
     ]
    ],
-   "wall_top_m": 4.38,
+   "wall_top_m": 9.41,
    "deck_m": 8.2,
    "upper_volumes": [
     {
      "ring": [
       [
-       -30.82,
-       -4.74
+       -35.31,
+       -5.45
       ],
       [
        -28.1,
@@ -3576,27 +3577,27 @@
        -12.51
       ],
       [
-       -29.52,
-       -12.94
+       -34.01,
+       -13.65
       ]
      ],
      "base_m": 0.0,
-     "top_m": 7.65,
+     "top_m": 9.41,
      "style": "light_brick"
     }
    ],
    "gable": {
     "centre": [
-     -28.81,
-     -8.63
+     -31.06,
+     -8.98
     ],
     "width_m": 8.3,
-    "depth_m": 2.75,
-    "eaves_m": 7.65,
-    "rise_m": 0.95,
+    "depth_m": 7.3,
+    "eaves_m": 9.41,
+    "rise_m": 2.6,
     "yaw_deg": -81.0
    },
-   "provenance": "OSM plot and LiDAR context, drawn to the same format as 81a on the site owner's 21 August note that the two houses match; approximate, not surveyed."
+   "provenance": "Authored footprint - OSM way 456076842 is not in the extract - set out one plot width west of 81a on the same grid, on the site owner's 21 August note that the two houses match. Eaves and ridge are the 20th and 90th percentiles of the Environment Agency 1 m nDSM inside the footprint (61 above-ground cells); approximate, not surveyed."
   },
   {
    "key": "western_private_home",
