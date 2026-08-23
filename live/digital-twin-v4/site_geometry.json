@@ -3365,12 +3365,12 @@
      -9.36
     ],
     [
-     -16.98,
-     -8.68
+     -14.38,
+     -8.27
     ],
     [
-     -17.5,
-     -5.42
+     -15.12,
+     -5.04
     ],
     [
      -21.84,
@@ -3383,8 +3383,8 @@
      -9.36
     ],
     "ridge_to": [
-     -16.98,
-     -8.68
+     -14.38,
+     -8.27
     ],
     "run_m": 2.25,
     "ridge_m": 8.2,
@@ -3396,12 +3396,12 @@
      -9.36
     ],
     [
-     -16.98,
-     -8.68
+     -14.38,
+     -8.27
     ],
     [
-     -16.63,
-     -10.9
+     -13.87,
+     -10.46
     ],
     [
      -20.97,
@@ -3416,12 +3416,12 @@
        -4.31
       ],
       [
-       -20.89,
-       -3.17
+       -15.75,
+       -2.36
       ],
       [
-       -19.59,
-       -11.37
+       -13.87,
+       -10.46
       ],
       [
        -26.8,
@@ -3472,8 +3472,8 @@
      -9.36
     ],
     "to": [
-     -16.98,
-     -8.68
+     -14.38,
+     -8.27
     ],
     "base_m": 8.2,
     "top_m": 10.0
@@ -3485,8 +3485,8 @@
       -9.36
      ],
      "to": [
-      -16.98,
-      -8.68
+      -14.38,
+      -8.27
      ],
      "base_m": 8.2,
      "top_m": 10.0
@@ -3513,7 +3513,7 @@
     }
    ],
    "screening_note": "The panels are fixed flush to the pitched roof on the source-facing south side of the bamboo screen, so they carry the roof's own 30 degree angle. The garden is set back on the higher 8.20 m deck to the north. The screen therefore interrupts the lower direct view toward the 173 flue.",
-   "house_relationship_note": "The light-brick gabled 81a house keeps its screen-side wall fixed and extends west to share a party wall with the adjoining house. Its broad south rear wall carries two large windows so it reads as a house rather than a detached blank slab. The bamboo run still terminates at the house instead of wrapping around or continuing across the solar roof.",
+   "house_relationship_note": "The light-brick gabled 81a house runs the full width of its plot: west to a shared party wall with the adjoining house, east to the party wall with the intervening neighbour. Its broad south rear wall carries two large windows so it reads as a house rather than a detached blank slab. The pitched roof covers the original 7.30 m of it; the eastern end is flat at eaves level and carries the raised garden and the solar slope. The bamboo run still terminates at the house on its west end instead of wrapping around it.",
    "provenance": "The 81/81a OSM plot and Environment Agency 1 m LiDAR context. The pitched solar roof, house, terminating screen and raised garden are read from the 19 August photographs and set out on the plot grid after the site owner's 21 August corrections; approximate, not surveyed."
   },
   {
@@ -3907,41 +3907,41 @@
    "mount_style": "timber_rail",
    "deployment_status": "installed",
    "installed_date_local": "2026-08-19",
-   "east_m": 7.39,
-   "north_m": -14.31,
+   "east_m": 7.45,
+   "north_m": -14.81,
    "building_u_m": 8.55,
-   "building_v_m": 16.55,
+   "building_v_m": 17.05,
    "position_provenance": "Installed mount confirmed by the site owner on 20 August 2026 and photographed 19 August; registered to the plan-derived terrace; not surveyed.",
-   "latitude": 51.49445814459924,
-   "longitude": -0.09174217228492422,
+   "latitude": 51.49445362134974,
+   "longitude": -0.09174130656599261,
    "ranges": {
     "existing_173": {
-     "horizontal_m": 20.13,
-     "slant_m": 20.14,
+     "horizontal_m": 20.03,
+     "slant_m": 20.03,
      "monitor_above_outlet_m": -0.28,
-     "bearing_from_source_deg": 70.6
+     "bearing_from_source_deg": 72.0
     },
     "permitted_183": {
-     "horizontal_m": 2.86,
-     "slant_m": 3.11,
+     "horizontal_m": 2.44,
+     "slant_m": 2.73,
      "monitor_above_outlet_m": 1.23,
-     "bearing_from_source_deg": 322.2
+     "bearing_from_source_deg": 316.2
     },
     "chicky_163": {
-     "horizontal_m": 49.37,
-     "slant_m": 49.44,
+     "horizontal_m": 49.32,
+     "slant_m": 49.39,
      "monitor_above_outlet_m": 2.62,
-     "bearing_from_source_deg": 76.9
+     "bearing_from_source_deg": 77.5
     },
     "new_kent_road_kerb": {
-     "horizontal_m": 22.19,
+     "horizontal_m": 21.69,
      "monitor_above_kerb_m": 9.72
     }
    },
    "upwind_sector_deg": {
-    "existing_173": 250.6,
-    "permitted_183": 142.2,
-    "chicky_163": 256.9
+    "existing_173": 252.0,
+    "permitted_183": 136.2,
+    "chicky_163": 257.5
    }
   },
   {
@@ -4044,41 +4044,41 @@
    "mount_style": "timber_rail",
    "deployment_status": "installed",
    "installed_date_local": "2026-08-19",
-   "east_m": 8.88,
-   "north_m": -14.13,
+   "east_m": 8.94,
+   "north_m": -14.62,
    "building_u_m": 10.05,
-   "building_v_m": 16.55,
+   "building_v_m": 17.05,
    "position_provenance": "Installed mount confirmed by the site owner on 20 August 2026 and photographed 19 August; registered to the plan-derived terrace; not surveyed.",
-   "latitude": 51.494459772969066,
-   "longitude": -0.09172067359812273,
+   "latitude": 51.49445534018455,
+   "longitude": -0.09171980787919114,
    "ranges": {
     "existing_173": {
-     "horizontal_m": 21.6,
-     "slant_m": 21.6,
+     "horizontal_m": 21.51,
+     "slant_m": 21.51,
      "monitor_above_outlet_m": -0.28,
-     "bearing_from_source_deg": 71.5
+     "bearing_from_source_deg": 72.7
     },
     "permitted_183": {
-     "horizontal_m": 2.45,
-     "slant_m": 2.74,
+     "horizontal_m": 1.96,
+     "slant_m": 2.31,
      "monitor_above_outlet_m": 1.23,
-     "bearing_from_source_deg": 353.9
+     "bearing_from_source_deg": 354.1
     },
     "chicky_163": {
-     "horizontal_m": 50.87,
-     "slant_m": 50.93,
+     "horizontal_m": 50.82,
+     "slant_m": 50.89,
      "monitor_above_outlet_m": 2.62,
-     "bearing_from_source_deg": 77.1
+     "bearing_from_source_deg": 77.6
     },
     "new_kent_road_kerb": {
-     "horizontal_m": 22.37,
+     "horizontal_m": 21.88,
      "monitor_above_kerb_m": 9.72
     }
    },
    "upwind_sector_deg": {
-    "existing_173": 251.5,
-    "permitted_183": 173.9,
-    "chicky_163": 257.1
+    "existing_173": 252.7,
+    "permitted_183": 174.1,
+    "chicky_163": 257.6
    }
   },
   {
@@ -4211,8 +4211,8 @@
    "status": "Units 1 and 4 share the timber rail beside Tempest; unit 2 is on the farther 81a plot's bamboo screen beyond the intervening neighbour, with solar panels on the lower source-facing belt and the garden higher behind; unit 3 is on the communal deck-access gallery's east-facing metal safety rail, opposite the adjacent private roof garden, at the site owner's 21 August GPS fix; unit 5 remains indoors. Positions are photographically confirmed but approximate rather than surveyed.",
    "positions": {
     "1": {
-     "east_m": 7.39,
-     "north_m": -14.31,
+     "east_m": 7.45,
+     "north_m": -14.81,
      "height_m": 9.72,
      "mount_base_m": 8.2,
      "environment": "outdoor roof terrace",
@@ -4221,7 +4221,7 @@
      "deployment_status": "installed",
      "installed_date_local": "2026-08-19",
      "building_u_m": 8.55,
-     "building_v_m": 16.55
+     "building_v_m": 17.05
     },
     "2": {
      "east_m": -20.04,
@@ -4250,8 +4250,8 @@
      "building_v_m": null
     },
     "4": {
-     "east_m": 8.88,
-     "north_m": -14.13,
+     "east_m": 8.94,
+     "north_m": -14.62,
      "height_m": 9.72,
      "mount_base_m": 8.2,
      "environment": "outdoor roof terrace",
@@ -4260,7 +4260,7 @@
      "deployment_status": "installed",
      "installed_date_local": "2026-08-19",
      "building_u_m": 10.05,
-     "building_v_m": 16.55
+     "building_v_m": 17.05
     },
     "5": {
      "east_m": 5.03,
