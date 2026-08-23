@@ -145,15 +145,23 @@ class FinalTwinGeometryTests(unittest.TestCase):
 
         self.assertEqual(installed["2"]["mount_style"], "bamboo_screen")
         self.assertIn("81a", installed["2"]["label"])
-        self.assertAlmostEqual(installed["2"]["east_m"], -20.04)
-        self.assertAlmostEqual(installed["2"]["north_m"], -9.16)
+        homes = {h["key"]: h for h in self.geometry["receptor_homes"]}
+        # Unit 2 is clipped to the MIDDLE of the bamboo and stands on its top
+        # rail, so both are derived from the screen rather than written out.
+        # Pinned to fixed coordinates it stayed at the old west end when the
+        # screen was shortened, and ended up buried against the shared house.
+        screen = homes["home_81a"]["bamboo_screen"]
+        mid = [(screen["from"][i] + screen["to"][i]) / 2 for i in (0, 1)]
+        self.assertAlmostEqual(installed["2"]["east_m"], round(mid[0], 2))
+        self.assertAlmostEqual(installed["2"]["north_m"], round(mid[1], 2))
         # The screen sits on the ridge of the pitched solar roof, not on a flat belt.
         self.assertAlmostEqual(installed["2"]["mount_base_m"], 8.20)
         unit2 = next(m for m in self.geometry["monitors"] if m["unit"] == "2")
-        self.assertAlmostEqual(
-            unit2["ranges"]["existing_173"]["bearing_from_source_deg"], 324.5
-        )
-        self.assertAlmostEqual(unit2["ranges"]["existing_173"]["horizontal_m"], 14.54)
+        # On top of the rail, by its own half-height, so the pod clears the canes.
+        self.assertAlmostEqual(unit2["height_m"], screen["top_m"] + 0.09)
+        self.assertGreater(unit2["height_m"], screen["top_m"])
+        along = math.dist(screen["from"], (installed["2"]["east_m"], installed["2"]["north_m"]))
+        self.assertAlmostEqual(along, math.dist(screen["from"], screen["to"]) / 2, places=1)
 
         self.assertEqual(installed["3"]["mount_style"], "metal_balustrade")
         self.assertEqual(installed["3"]["environment"], "outdoor communal balcony")

@@ -2952,7 +2952,9 @@
     }
     var unit = String(item.data.unit);
     var labelLift = mode === "deployment"
-      ? ({ "1": 0.48, "2": 0.72, "3": 0.70, "4": 1.18, "5": 0.62 }[unit] || 0.65)
+      // Unit 2 needs more clearance than the rest: it sits on the top rail of
+      // the bamboo, so a low label box covers the pod it is pointing at.
+      ? ({ "1": 0.48, "2": 1.45, "3": 0.70, "4": 1.18, "5": 0.62 }[unit] || 0.65)
       : 0.65;
     item.label.position.set(e, h + labelLift, -n);
   }

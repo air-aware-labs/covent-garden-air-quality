@@ -4190,45 +4190,45 @@
    "key": "M2_home_81a",
    "unit": "2",
    "label": "81a plot · screen above the pitched solar roof",
-   "height_m": 9.72,
+   "height_m": 10.09,
    "mount_base_m": 8.2,
    "environment": "outdoor roof terrace",
    "mount_style": "bamboo_screen",
    "deployment_status": "installed",
    "installed_date_local": "2026-08-19",
-   "east_m": -20.04,
-   "north_m": -9.16,
+   "east_m": -17.33,
+   "north_m": -8.77,
    "position_provenance": "Installed host and mount confirmed by the site owner on 20 August 2026 and in the 19 August photographs; aligned to OSM/LiDAR context; not surveyed.",
-   "latitude": 51.49450473406912,
-   "longitude": -0.09213795012315543,
+   "latitude": 51.49450826220373,
+   "longitude": -0.09209884848474469,
    "ranges": {
     "existing_173": {
-     "horizontal_m": 14.54,
-     "slant_m": 14.54,
-     "monitor_above_outlet_m": -0.28,
-     "bearing_from_source_deg": 324.5
+     "horizontal_m": 13.51,
+     "slant_m": 13.51,
+     "monitor_above_outlet_m": 0.09,
+     "bearing_from_source_deg": 334.9
     },
     "permitted_183": {
-     "horizontal_m": 30.11,
-     "slant_m": 30.13,
-     "monitor_above_outlet_m": 1.23,
-     "bearing_from_source_deg": 284.2
+     "horizontal_m": 27.6,
+     "slant_m": 27.64,
+     "monitor_above_outlet_m": 1.6,
+     "bearing_from_source_deg": 286.4
     },
     "chicky_163": {
-     "horizontal_m": 26.34,
-     "slant_m": 26.47,
-     "monitor_above_outlet_m": 2.62,
-     "bearing_from_source_deg": 51.7
+     "horizontal_m": 28.74,
+     "slant_m": 28.9,
+     "monitor_above_outlet_m": 2.99,
+     "bearing_from_source_deg": 54.4
     },
     "new_kent_road_kerb": {
-     "horizontal_m": 27.34,
-     "monitor_above_kerb_m": 9.72
+     "horizontal_m": 27.73,
+     "monitor_above_kerb_m": 10.09
     }
    },
    "upwind_sector_deg": {
-    "existing_173": 144.5,
-    "permitted_183": 104.2,
-    "chicky_163": 231.7
+    "existing_173": 154.9,
+    "permitted_183": 106.4,
+    "chicky_163": 234.4
    }
   },
   {
@@ -4466,9 +4466,9 @@
      "building_v_m": 17.05
     },
     "2": {
-     "east_m": -20.04,
-     "north_m": -9.16,
-     "height_m": 9.72,
+     "east_m": -17.33,
+     "north_m": -8.77,
+     "height_m": 10.09,
      "mount_base_m": 8.2,
      "environment": "outdoor roof terrace",
      "label": "81a plot · screen above the pitched solar roof",
