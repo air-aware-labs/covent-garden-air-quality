@@ -1948,10 +1948,17 @@
         });
         // The garden wraps behind the adjoining 83 gable while the screen and
         // solar ridge terminate cleanly on its party wall.
-        planter(group, -20.69, -7.46, home.deck_m, 0.80, 0.36);
-        planter(group, -19.29, -6.81, home.deck_m, 0.66, 0.71);
-        planter(group, -18.04, -6.71, home.deck_m, 0.72, 0.54);
-        planter(group, -20.34, -8.66, home.deck_m, 0.55, 0.19);
+        // Along the north arm of 81a's L and round its east return. Two of the
+        // four used to stand where the shared house now is - a planter inside a
+        // wall is the kind of thing a reshape leaves behind.
+        planter(group, -21.30, -5.40, home.deck_m, 0.80, 0.36);
+        planter(group, -19.70, -5.15, home.deck_m, 0.66, 0.71);
+        planter(group, -18.10, -4.90, home.deck_m, 0.72, 0.54);
+        planter(group, -16.50, -4.65, home.deck_m, 0.62, 0.28);
+        planter(group, -16.20, -7.90, home.deck_m, 0.55, 0.19);
+      } else if (home.key === "neighbour_83") {
+        planter(group, -27.30, -6.30, home.deck_m, 0.70, 0.42);
+        planter(group, -26.60, -11.60, home.deck_m, 0.58, 0.24);
       } else if (home.key === "western_private_home") {
         glassRail(group, home.glass_balustrade);
         // yaw = 180 - facade bearing: 0.068 rad is a 176 degree south-facing wall,

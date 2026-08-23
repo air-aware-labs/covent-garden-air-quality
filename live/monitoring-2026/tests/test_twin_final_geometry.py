@@ -178,7 +178,17 @@ class FinalTwinGeometryTests(unittest.TestCase):
         side = lambda p: (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
         source173 = next(s for s in self.geometry["sources"] if s["key"] == "existing_173")
         panel = homes["home_81a"]["solar_panels"][0]["centre"]
-        garden = homes["home_81a"]["upper_garden_ring"][2]
+        ring = homes["home_81a"]["upper_garden_ring"]
+        area2 = sum(ring[i][0] * ring[i - 1][1] - ring[i - 1][0] * ring[i][1]
+                    for i in range(len(ring)))
+        garden = (
+            sum((ring[i][0] + ring[i - 1][0]) *
+                (ring[i][0] * ring[i - 1][1] - ring[i - 1][0] * ring[i][1])
+                for i in range(len(ring))) / (3 * area2),
+            sum((ring[i][1] + ring[i - 1][1]) *
+                (ring[i][0] * ring[i - 1][1] - ring[i - 1][0] * ring[i][1])
+                for i in range(len(ring))) / (3 * area2),
+        )
         source_side = side((source173["east_m"], source173["north_m"]))
         self.assertGreater(source_side * side(panel), 0)
         self.assertLess(source_side * side(garden), 0)
@@ -228,12 +238,23 @@ class FinalTwinGeometryTests(unittest.TestCase):
             abs(bearing(screen["from"], screen["to"]) - plot_cross), 5.0,
             "the bamboo screen must run parallel to the 81a plot frontage",
         )
-        for ring_name in ("upper_garden_ring", "lower_solar_ring"):
-            ring = homes["home_81a"][ring_name]
-            self.assertLess(
-                abs(bearing(ring[0], ring[1]) - plot_cross), 5.0,
-                f"{ring_name} must share the screen's axis",
-            )
+        # The gardens are L-shaped now, so their edges run on BOTH plot axes.
+        # Asserting only the first edge is parallel to the frontage was a test
+        # of the old rectangle, and it is the wrap that matters.
+        for key in ("home_81a", "neighbour_83"):
+            for ring_name in ("upper_garden_ring", "lower_solar_ring"):
+                ring = homes[key].get(ring_name)
+                if not ring:
+                    continue
+                for i in range(len(ring)):
+                    a, b = ring[i - 1], ring[i]
+                    if math.dist(a, b) < 0.35:
+                        continue          # the party-line stub between the two Ls
+                    off = abs(bearing(a, b) - plot_cross) % 90.0
+                    self.assertLess(
+                        min(off, 90.0 - off), 5.0,
+                        f"{key} {ring_name} edge {i} is off both plot axes",
+                    )
 
         # There is exactly one communal gallery and it faces east, clear of the
         # private roof garden opposite. Two rails facing each other across the
@@ -304,11 +325,16 @@ class FinalTwinGeometryTests(unittest.TestCase):
             0.20,
         )
         neighbour = homes["neighbour_83"]
-        gable = neighbour["gable"]
-        self.assertAlmostEqual(gable["eaves_m"], 9.20)
-        self.assertAlmostEqual(gable["eaves_m"] + gable["rise_m"], 11.68)
-        self.assertLess(abs(gable["eaves_m"] + gable["rise_m"] - buildings["456076841"]["ridge_m"]), 0.20)
-        self.assertLess(abs(gable["eaves_m"] + gable["rise_m"] - buildings["456076843"]["ridge_m"]), 0.20)
+        # The shared house is flat topped, not gabled - the surface reads 11.7 m
+        # across six metres by two, which is a flat roof behind a parapet. The
+        # gable it replaced came from measuring one footprint that held both the
+        # house and the garden, so the p20 landed on the garden and the p90 on
+        # the house and a tent got fitted between two unrelated things.
+        self.assertNotIn("gable", neighbour)
+        shared = next(v for v in neighbour["upper_volumes"] if v["top_m"] > 11.0)
+        self.assertAlmostEqual(shared["top_m"], 11.55)
+        for osm_id in ("456076841", "456076843"):
+            self.assertLess(abs(shared["top_m"] - buildings[osm_id]["ridge_m"]), 0.20)
         self.assertIn("nDSM", neighbour["provenance"])
 
         # The gallery reads as a gallery: a canopy over it, above head height.
@@ -355,15 +381,21 @@ class FinalTwinGeometryTests(unittest.TestCase):
         homes = {h["key"]: h for h in self.geometry["receptor_homes"]}
         home = homes["home_81a"]
         neighbour = homes["neighbour_83"]
-        house = gable_ring(neighbour["gable"])
+        # 23 August: one house for both plots, sitting in the middle and flat
+        # topped, so it is a volume on 83 rather than a gable of its own.
+        house = neighbour["upper_volumes"][1]["ring"]
+        self.assertGreater(neighbour["upper_volumes"][1]["top_m"], 11.0)
+        self.assertNotIn("gable", neighbour)
         solar = home["lower_solar_ring"]
         garden = home["upper_garden_ring"]
 
-        # The west side of the solar slope and the garden's inner return both
-        # land on 83's east gable wall, rather than passing through its roof.
+        # The solar slope starts on the shared house's east wall, and the garden
+        # runs along it, rather than either passing through the house.
         east_wall = (house[0], house[1])
-        for point in (solar[0], solar[-1], garden[0], garden[-1]):
+        for point in (solar[0], solar[-1]):
             self.assertLess(point_to_line(point, *east_wall), 0.04)
+        on_wall = [pt for pt in garden if point_to_line(pt, *east_wall) < 0.04]
+        self.assertGreaterEqual(len(on_wall), 2, "the garden must run along the house wall")
         self.assertFalse(polygons_properly_cross(house, solar))
         self.assertFalse(polygons_properly_cross(house, garden))
 
@@ -373,7 +405,7 @@ class FinalTwinGeometryTests(unittest.TestCase):
         house_side = side(house[2])
         # Solar and the main deck stay east of the wall. The remaining garden
         # vertices are the intentional narrow return around its north end.
-        for point in solar[1:3] + garden[1:3]:
+        for point in solar[1:3]:
             self.assertLess(house_side * side(point), 0.01)
 
         # The deck is deliberately concave: it returns around the north end of
@@ -384,7 +416,12 @@ class FinalTwinGeometryTests(unittest.TestCase):
             turns.append((q[0] - p[0]) * (r[1] - q[1]) - (q[1] - p[1]) * (r[0] - q[0]))
         self.assertLess(min(turns), 0)
         self.assertGreater(max(turns), 0)
-        self.assertLess(min(point[0] for point in garden), -28.0)
+        # 83's L reaches the far west of the pair; 81a's stops at the party line.
+        self.assertLess(min(pt[0] for pt in neighbour["upper_garden_ring"]), -27.5)
+        self.assertGreater(min(pt[0] for pt in garden), -23.5)
+        # and the two Ls meet behind the house rather than stopping either side
+        gap = min(math.dist(p, q) for p in garden for q in neighbour["upper_garden_ring"])
+        self.assertLess(gap, 0.5, "the two gardens must meet at the back")
 
         # Every authored plan vertex is comfortably inside a suppression ring;
         # this catches the nine former 11.6-14.0 m east-edge LiDAR cells.
