@@ -43,7 +43,48 @@ jobs:
           python-version: "3.12"
 
       - name: Install the image builder dependency
-        run: python -m pip install --disable-pip-version-check Pillow==11.3.0
+        run: python -m pip install --disable-pip-version-check Pillow==11.3.0 pytest==8.3.4
+
+      - name: Check the tests carry no provider identity
+        shell: bash
+        env:
+          TEMPEST_TOKEN: ${{ secrets.TEMPEST_TOKEN }}
+          TEMPEST_STATION_ID: ${{ secrets.TEMPEST_STATION_ID }}
+          TEMPEST_DEVICE_ID: ${{ secrets.TEMPEST_DEVICE_ID }}
+          AIRGRADIENT_TOKEN: ${{ secrets.AIRGRADIENT_TOKEN }}
+          AIRGRADIENT_LOCATION_IDS: ${{ secrets.AIRGRADIENT_LOCATION_IDS }}
+          AIRGRADIENT_REGISTRY_B64: ${{ secrets.AIRGRADIENT_REGISTRY_B64 }}
+        run: |
+          python - <<'PY'
+          import base64, csv, io, os
+          from pathlib import Path
+
+          # The fixtures are hand-written, but a real station id lived in one of
+          # them for months before anyone looked. Fail the build rather than
+          # trust that again.
+          private = [
+              os.environ.get("TEMPEST_TOKEN", ""),
+              os.environ.get("TEMPEST_STATION_ID", ""),
+              os.environ.get("TEMPEST_DEVICE_ID", ""),
+              os.environ.get("AIRGRADIENT_TOKEN", ""),
+              *os.environ.get("AIRGRADIENT_LOCATION_IDS", "").split(","),
+          ]
+          registry = base64.b64decode(os.environ["AIRGRADIENT_REGISTRY_B64"]).decode("utf-8-sig")
+          for row in csv.DictReader(io.StringIO(registry)):
+              private += [row.get("location_id", ""), row.get("serial_number", "")]
+          private = [v.strip() for v in private if len(v.strip()) >= 4]
+          for path in sorted(Path("live/monitoring-2026/tests").glob("*.py")):
+              body = path.read_text(encoding="utf-8")
+              leaked = [v for v in private if v in body]
+              if leaked:
+                  raise SystemExit(f"{path} contains a private provider identifier")
+          print("Test fixtures carry no provider identity")
+          PY
+
+      - name: Run the twin's test suite
+        shell: bash
+        working-directory: live/monitoring-2026
+        run: python -m pytest tests -q
 
       - name: Restore the private monitor registry
         shell: bash
