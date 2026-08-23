@@ -437,6 +437,15 @@
   // Per-footprint roof forms, derived from the measured surface inside each
   // footprint and drawn by the buildings pass below.
   var roofModel = [];
+  function receptorOsmIds(home) {
+    var ids = home.replaces_osm_ids && home.replaces_osm_ids.length
+      ? home.replaces_osm_ids : (home.osm_id !== undefined ? [home.osm_id] : []);
+    return ids.map(function (id) { return String(id); });
+  }
+  function receptorReplacesWalls(home, osmId) {
+    var wanted = String(osmId);
+    return !!home.replace_osm_walls && receptorOsmIds(home).indexOf(wanted) >= 0;
+  }
   function roofHeight(rm, e, nn) {
     if (!rm.pitched) return rm.ridge;
     var d = Math.abs((e - rm.ec) * rm.ax[0] + (nn - rm.nc) * rm.ax[1]);
@@ -773,7 +782,9 @@
     (function () {
       var list = GEO.buildings || [];
       var explicit = {};
-      (GEO.receptor_homes || []).forEach(function (rh) { explicit[String(rh.osm_id)] = 1; });
+      (GEO.receptor_homes || []).forEach(function (rh) {
+        receptorOsmIds(rh).forEach(function (id) { explicit[id] = 1; });
+      });
       // Instrumenting the render, not the data, is what found every bug in
       // this block. window.__roofQA[i] carries the model for footprint i, or
       // the reason there is not one.
@@ -789,7 +800,7 @@
           why[bi] = "not drawn"; return;
         }
         if ((GEO.receptor_homes || []).some(function (rh) {
-              return rh.replace_osm_walls && String(rh.osm_id) === String(b.osm_id);
+              return receptorReplacesWalls(rh, b.osm_id);
             })) return;
         // Above-ground cells only, and the same 1.8 m cut and 35 % coverage
         // rule that attach_lidar_heights() uses. Several of these footprints
@@ -1448,7 +1459,7 @@
     if (LID && !inRenderWindow(b.ring)) return;
     if (ringArea(b.ring) < 6) return;
     var replaced = (GEO.receptor_homes || []).some(function (home) {
-      return home.replace_osm_walls && String(home.osm_id) === String(b.osm_id);
+      return receptorReplacesWalls(home, b.osm_id);
     });
     if (replaced) return;
     var jitter = hash(b.osm_id + b.role);
@@ -1894,7 +1905,9 @@
       if (home.terrace_ring) extrude(group, home.terrace_ring, home.deck_m, home.deck_m + 0.13, deckSurface);
       if (home.balcony_ring) extrude(group, home.balcony_ring, home.deck_m, home.deck_m + 0.13, deckSurface);
       if (home.upper_garden_ring) {
-        var skirtBase = home.solar_roof ? home.solar_roof.eaves_m : home.lower_deck_m;
+        var skirtBase = home.garden_skirt_base_m !== undefined
+          ? home.garden_skirt_base_m
+          : (home.solar_roof ? home.solar_roof.eaves_m : home.lower_deck_m);
         extrude(group, home.upper_garden_ring, skirtBase, home.deck_m, lightBrick);
         extrude(group, home.upper_garden_ring, home.deck_m, home.deck_m + 0.15, deckMat);
       }
@@ -1904,16 +1917,22 @@
         var material = volume.style === "light_brick" ? lightBrick :
                        volume.style === "white_render" ? white : pale;
         extrude(group, volume.ring, volume.base_m, volume.top_m, material);
-        extrude(group, volume.ring, volume.top_m, volume.top_m + 0.09, roof);
+        if (volume.roof_cap !== false) {
+          extrude(group, volume.ring, volume.top_m, volume.top_m + 0.09, roof);
+        }
       });
       (home.rear_windows || []).forEach(function (cfg) {
         facadeWindow(group, cfg.centre[0], cfg.centre[1], cfg.centre_height_m,
                      cfg.width_m, cfg.height_m, cfg.yaw_deg * Math.PI / 180,
                      0x805d3f);
       });
+      if (home.gable) {
+        gableRoof(group, home.gable.centre[0], home.gable.centre[1],
+                  home.gable.width_m, home.gable.depth_m, home.gable.eaves_m,
+                  home.gable.rise_m, home.gable.yaw_deg * Math.PI / 180);
+      }
 
       if (home.key === "intervening_neighbour_76") {
-        gableRoof(group, -9.80, -4.25, 10.65, 7.55, 12.45, 1.25, -0.12);
         beam(group, [-12.10, -17.45], [-2.70, -16.10], home.deck_m + 0.38, 0.66, 0.22, lightBrick);
         facadeWindow(group, -9.45, -17.57, 5.55, 1.55, 1.85, 0.14, 0x8a6848);
         facadeWindow(group, -6.75, -17.18, 5.55, 1.55, 1.85, 0.14, 0x8a6848);
@@ -1927,24 +1946,12 @@
         (home.solar_panels || []).forEach(function (cfg) {
           solarPanel(group, cfg, home.lower_deck_m, home.solar_roof);
         });
-        if (home.gable) {
-          gableRoof(group, home.gable.centre[0], home.gable.centre[1],
-                    home.gable.width_m, home.gable.depth_m, home.gable.eaves_m,
-                    home.gable.rise_m, home.gable.yaw_deg * Math.PI / 180);
-        }
-        // The screen-side edge stays fixed, while the house now reaches the
-        // adjoining western building. Its two large windows are data-driven
-        // above, on the newly exposed broad south/rear wall.
+        // The garden wraps behind the adjoining 83 gable while the screen and
+        // solar ridge terminate cleanly on its party wall.
         planter(group, -20.69, -7.46, home.deck_m, 0.80, 0.36);
         planter(group, -19.29, -6.81, home.deck_m, 0.66, 0.71);
         planter(group, -18.04, -6.71, home.deck_m, 0.72, 0.54);
         planter(group, -20.34, -8.66, home.deck_m, 0.55, 0.19);
-      } else if (home.key === "west_neighbour_81") {
-        if (home.gable) {
-          gableRoof(group, home.gable.centre[0], home.gable.centre[1],
-                    home.gable.width_m, home.gable.depth_m, home.gable.eaves_m,
-                    home.gable.rise_m, home.gable.yaw_deg * Math.PI / 180);
-        }
       } else if (home.key === "western_private_home") {
         glassRail(group, home.glass_balustrade);
         // yaw = 180 - facade bearing: 0.068 rad is a 176 degree south-facing wall,

@@ -3187,6 +3187,9 @@
    "label": "Intervening neighbour between 74–75 and 81a",
    "monitor_units": [],
    "osm_id": "456076840",
+   "replaces_osm_ids": [
+    "456076840"
+   ],
    "replace_osm_walls": true,
    "ring": [
     [
@@ -3254,8 +3257,8 @@
     {
      "ring": [
       [
-       -15.45,
-       -1.25
+       -15.84,
+       -1.62
       ],
       [
        -5.1,
@@ -3266,13 +3269,14 @@
        -7.7
       ],
       [
-       -14.45,
+       -14.1,
        -9.05
       ]
      ],
      "base_m": 7.65,
      "top_m": 12.45,
-     "style": "pale_render"
+     "style": "pale_render",
+     "roof_cap": false
     },
     {
      "ring": [
@@ -3298,6 +3302,17 @@
      "style": "light_brick"
     }
    ],
+   "gable": {
+    "centre": [
+     -9.66,
+     -4.44
+    ],
+    "width_m": 10.38,
+    "depth_m": 7.8,
+    "eaves_m": 12.45,
+    "rise_m": 1.25,
+    "yaw_deg": 7.96
+   },
    "provenance": "OSM footprint and Environment Agency 1 m LiDAR levels, with photo-informed architectural detail from the 19 August 2026 visit. the site owner clarified on 21 August that this is the intervening neighbour, not the 81a host; approximate, not surveyed."
   },
   {
@@ -3307,6 +3322,9 @@
     "2"
    ],
    "osm_id": "456076841",
+   "replaces_osm_ids": [
+    "456076841"
+   ],
    "replace_osm_walls": false,
    "ring": [
     [
@@ -3332,55 +3350,68 @@
    ],
    "suppress_lidar_ring": [
     [
-     -28.55,
-     -3.55
+     -28.7,
+     -3.1
     ],
     [
-     -16.0,
-     -1.35
+     -15.95,
+     -1.0
     ],
     [
-     -15.9,
-     -6.65
+     -13.55,
+     -4.55
     ],
     [
-     -16.15,
-     -12.75
+     -13.25,
+     -11.05
     ],
     [
-     -26.95,
-     -13.05
+     -21.85,
+     -12.2
     ],
     [
-     -27.3,
-     -10.8
+     -22.05,
+     -9.7
+    ],
+    [
+     -28.7,
+     -4.75
     ]
    ],
    "wall_top_m": 4.38,
    "deck_m": 8.2,
+   "garden_skirt_base_m": 6.82,
    "plot_grid_bearing_deg": 81.0,
    "upper_garden_ring": [
     [
-     -21.32,
-     -9.36
+     -21.98047,
+     -9.35844
     ],
     [
      -14.38,
      -8.27
     ],
     [
-     -15.12,
-     -5.04
+     -15.84,
+     -1.62
     ],
     [
-     -21.84,
-     -6.1
+     -28.17,
+     -3.76
+    ],
+    [
+     -28.09851,
+     -4.29107
+    ],
+    [
+     -22.91315,
+     -3.4698
     ]
    ],
    "solar_roof": {
     "ridge_from": [
-     -21.32,
-     -9.36
+     -21.98047,
+     -9.35844
     ],
     "ridge_to": [
      -14.38,
@@ -3392,8 +3423,8 @@
    },
    "lower_solar_ring": [
     [
-     -21.32,
-     -9.36
+     -21.98047,
+     -9.35844
     ],
     [
      -14.38,
@@ -3404,72 +3435,72 @@
      -10.46
     ],
     [
-     -20.97,
-     -11.58
+     -21.6285,
+     -11.58074
     ]
    ],
    "upper_volumes": [
     {
      "ring": [
       [
-       -28.1,
-       -4.31
+       -21.98047,
+       -9.35844
       ],
       [
-       -15.75,
-       -2.36
+       -14.38,
+       -8.27
       ],
       [
        -13.87,
        -10.46
       ],
       [
-       -26.8,
-       -12.51
+       -21.6285,
+       -11.58074
       ]
      ],
      "base_m": 0.0,
-     "top_m": 7.65,
-     "style": "light_brick"
-    }
-   ],
-   "gable": {
-    "centre": [
-     -23.85,
-     -7.84
-    ],
-    "width_m": 8.3,
-    "depth_m": 7.3,
-    "eaves_m": 7.65,
-    "rise_m": 0.95,
-    "yaw_deg": -81.0
-   },
-   "rear_windows": [
-    {
-     "centre": [
-      -24.49,
-      -12.15
-     ],
-     "centre_height_m": 5.55,
-     "width_m": 1.8,
-     "height_m": 2.2,
-     "yaw_deg": 9.0
+     "top_m": 6.82,
+     "style": "light_brick",
+     "roof_cap": false
     },
     {
-     "centre": [
-      -21.9,
-      -11.73
+     "ring": [
+      [
+       -21.98047,
+       -9.35844
+      ],
+      [
+       -14.38,
+       -8.27
+      ],
+      [
+       -15.84,
+       -1.62
+      ],
+      [
+       -28.17,
+       -3.76
+      ],
+      [
+       -28.09851,
+       -4.29107
+      ],
+      [
+       -22.91315,
+       -3.4698
+      ]
      ],
-     "centre_height_m": 5.55,
-     "width_m": 1.8,
-     "height_m": 2.2,
-     "yaw_deg": 9.0
+     "base_m": 0.0,
+     "top_m": 6.82,
+     "style": "light_brick",
+     "roof_cap": false
     }
    ],
    "bamboo_screen": {
     "from": [
-     -21.32,
-     -9.36
+     -21.98047,
+     -9.35844
     ],
     "to": [
      -14.38,
@@ -3481,8 +3512,8 @@
    "bamboo_screens": [
     {
      "from": [
-      -21.32,
-      -9.36
+      -21.98047,
+      -9.35844
      ],
      "to": [
       -14.38,
@@ -3510,94 +3541,129 @@
      "width_m": 1.62,
      "depth_m": 2.0,
      "flush": true
+    },
+    {
+     "centre": [
+      -16.36,
+      -9.72
+     ],
+     "width_m": 1.62,
+     "depth_m": 2.0,
+     "flush": true
     }
    ],
-   "solar_panel_note": "Two panels, as photographed on 19 August 2026. The pitched roof under them runs on east to the party wall; the panels do not, and the bare eastern end of the roof is deliberate rather than unfinished.",
+   "solar_panel_note": "Three equal panels, as photographed from above on 19 August 2026, fixed flush in one row on the pitched roof.",
    "screening_note": "The panels are fixed flush to the pitched roof on the source-facing south side of the bamboo screen, so they carry the roof's own 30 degree angle. The garden is set back on the higher 8.20 m deck to the north. The screen therefore interrupts the lower direct view toward the 173 flue.",
-   "house_relationship_note": "The light-brick gabled 81a house runs the full width of its plot: west to a shared party wall with the adjoining house, east to the party wall with the intervening neighbour. Its broad south rear wall carries two large windows so it reads as a house rather than a detached blank slab. The pitched roof covers the original 7.30 m of it; the eastern end is flat at eaves level and carries the raised garden and the solar slope. The bamboo run still terminates at the house on its west end instead of wrapping around it.",
+   "house_relationship_note": "The raised 81a garden occupies the mapped 81 plot. It extends back from the bamboo run, returns around the north end of the adjoining 83 gable, and meets the next party edge. The bamboo and solar ridge terminate on the 83 wall; neither roof cuts into the other.",
    "provenance": "The 81/81a OSM plot and Environment Agency 1 m LiDAR context. The pitched solar roof, house, terminating screen and raised garden are read from the 19 August photographs and set out on the plot grid after the site owner's 21 August corrections; approximate, not surveyed."
   },
   {
-   "key": "west_neighbour_81",
-   "label": "Neighbouring plot west of 81a · matching house format",
+   "key": "neighbour_83",
+   "label": "83 County Street · matching gabled neighbour west of 81a",
    "monitor_units": [],
-   "osm_id": "456076842",
+   "osm_id": "456076843",
+   "replaces_osm_ids": [
+    "456076843"
+   ],
    "replace_osm_walls": false,
    "ring": [
     [
-     -35.31,
-     -5.45
+     -23.0,
+     -2.91
     ],
     [
-     -28.1,
-     -4.31
+     -28.17,
+     -3.76
     ],
     [
-     -26.8,
-     -12.51
+     -26.0,
+     -22.72
     ],
     [
-     -34.01,
-     -13.65
+     -19.91,
+     -22.03
     ]
    ],
    "suppress_lidar_ring": [
     [
-     -35.9,
-     -4.85
+     -28.67,
+     -3.9
     ],
     [
-     -27.55,
-     -3.5
+     -22.5,
+     -2.89
     ],
     [
-     -26.25,
-     -13.05
+     -21.05,
+     -12.07
     ],
     [
-     -34.6,
-     -14.3
+     -27.22,
+     -13.08
     ]
    ],
-   "wall_top_m": 9.41,
+   "wall_top_m": 4.14,
    "deck_m": 8.2,
    "upper_volumes": [
     {
      "ring": [
       [
-       -35.31,
-       -5.45
+       -28.09695,
+       -4.30095
       ],
       [
-       -28.1,
-       -4.31
+       -22.92146,
+       -3.48124
       ],
       [
-       -26.8,
-       -12.51
+       -21.62305,
+       -11.67905
       ],
       [
-       -34.01,
-       -13.65
+       -26.79854,
+       -12.49876
       ]
      ],
      "base_m": 0.0,
-     "top_m": 9.41,
-     "style": "light_brick"
+     "top_m": 9.2,
+     "style": "light_brick",
+     "roof_cap": false
     }
    ],
    "gable": {
     "centre": [
-     -31.06,
-     -8.98
+     -24.86,
+     -7.99
     ],
     "width_m": 8.3,
-    "depth_m": 7.3,
-    "eaves_m": 9.41,
-    "rise_m": 2.6,
+    "depth_m": 5.24,
+    "eaves_m": 9.2,
+    "rise_m": 2.48,
     "yaw_deg": -81.0
    },
-   "provenance": "Authored footprint - OSM way 456076842 is not in the extract - set out one plot width west of 81a on the same grid, on the site owner's 21 August note that the two houses match. Eaves and ridge are the 20th and 90th percentiles of the Environment Agency 1 m nDSM inside the footprint (61 above-ground cells); approximate, not surveyed."
+   "rear_windows": [
+    {
+     "centre": [
+      -25.5,
+      -12.29
+     ],
+     "centre_height_m": 5.55,
+     "width_m": 1.8,
+     "height_m": 2.2,
+     "yaw_deg": 9.0
+    },
+    {
+     "centre": [
+      -22.92,
+      -11.88
+     ],
+     "centre_height_m": 5.55,
+     "width_m": 1.8,
+     "height_m": 2.2,
+     "yaw_deg": 9.0
+    }
+   ],
+   "provenance": "Real OSM way 456076843 (83 County Street), split at its mapped party line with 81. The front pitched-roof cells in the Environment Agency 1 m nDSM put the eaves at 9.08-9.23 m and ridge at 11.67-11.69 m. Rendered at 9.20/11.68 m; approximate, not surveyed."
   },
   {
    "key": "western_private_home",
