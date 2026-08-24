@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import array
+import base64
 import json
 import math
 import unittest
@@ -171,6 +173,7 @@ class FinalTwinGeometryTests(unittest.TestCase):
             {home["key"] for home in self.geometry["receptor_homes"]},
             {
                 "intervening_neighbour_76", "home_81a", "neighbour_83",
+                "neighbour_85", "neighbour_87",
                 "western_private_home", "communal_balcony",
             },
         )
@@ -178,6 +181,8 @@ class FinalTwinGeometryTests(unittest.TestCase):
         self.assertEqual(homes["intervening_neighbour_76"]["osm_id"], "456076840")
         self.assertEqual(homes["home_81a"]["osm_id"], "456076841")
         self.assertEqual(homes["neighbour_83"]["osm_id"], "456076843")
+        self.assertEqual(homes["neighbour_85"]["osm_id"], "456076844")
+        self.assertEqual(homes["neighbour_87"]["osm_id"], "456076846")
         self.assertIn("interrupts the lower direct view", homes["home_81a"]["screening_note"])
         self.assertEqual(len(homes["home_81a"]["bamboo_screens"]), 1)
 
@@ -475,6 +480,66 @@ class FinalTwinGeometryTests(unittest.TestCase):
         self.assertFalse(polygons_properly_cross(garden, east_gable))
         self.assertFalse(any(point_in_polygon(tuple(point), garden) for point in east_gable))
         self.assertFalse(any(point_in_polygon(tuple(point), east_gable) for point in garden))
+
+    def test_85_and_87_are_drawn_at_their_measured_plateaus(self):
+        """The two blocks that finish the County Street run are not invented.
+
+        Both footprints hold a tall front range AND a low rear addition, which
+        is what defeated the automatic roof fit - 87 was rejected outright and
+        85 got a tent at RMS 2.94 m. Every level authored in their place is a
+        plateau in the Environment Agency 1 m nDSM, so the test that matters is
+        that each drawn top still agrees with the cells underneath it.
+        """
+        field = json.loads(
+            (TWIN / "scene" / "lidar_field.json").read_text(encoding="utf-8")
+        )
+        cols, rows = field["cols"], field["rows"]
+        raw = base64.b64decode(field["data"])
+        grid = array.array("H")
+        grid.frombytes(raw)
+        west, north = field["west_offset_m"], field["north_offset_m"]
+
+        def measured(ring: list[list[float]]) -> list[float]:
+            values = []
+            for r in range(rows):
+                n = north - r - 0.5
+                for q in range(cols):
+                    e = west + q + 0.5
+                    if not point_in_polygon((e, n), ring):
+                        continue
+                    height = grid[r * cols + q] / 100.0 - 0.5
+                    if height > 1.8:
+                        values.append(height)
+            return sorted(values)
+
+        homes = {h["key"]: h for h in self.geometry["receptor_homes"]}
+        for key in ("neighbour_85", "neighbour_87"):
+            home = homes[key]
+            self.assertFalse(home["replace_osm_walls"])
+            suppress = home["suppress_lidar_ring"]
+            for volume in home["upper_volumes"]:
+                with self.subTest(home=key, top=volume["top_m"]):
+                    # Nothing is drawn outside its own suppression ring, and the
+                    # ring is not allowed to reach past the geometry it protects
+                    # - that is what punched a hole south of 83.
+                    for point in volume["ring"]:
+                        self.assertTrue(point_in_polygon(tuple(point), suppress))
+                    heights = measured(volume["ring"])
+                    self.assertGreaterEqual(len(heights), 8)
+                    median = heights[len(heights) // 2]
+                    self.assertLess(abs(median - volume["top_m"]), 1.2)
+
+        # 87 is the taller of the two and its roof is a roof, not a garden: it
+        # carries no deck, no planting and no skirt, and it runs up to 84's
+        # 12.61 m terrace next door rather than stepping down to 85's level.
+        top_87 = max(v["top_m"] for v in homes["neighbour_87"]["upper_volumes"])
+        top_85 = max(v["top_m"] for v in homes["neighbour_85"]["upper_volumes"])
+        self.assertAlmostEqual(top_87, 12.05)
+        self.assertGreater(top_87 - top_85, 2.0)
+        self.assertLess(abs(top_87 - homes["western_private_home"]["deck_m"]), 1.0)
+        for key in ("neighbour_85", "neighbour_87"):
+            self.assertNotIn("upper_garden_ring", homes[key])
+            self.assertNotIn("planting", homes[key])
 
 
 if __name__ == "__main__":
