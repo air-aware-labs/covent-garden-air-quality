@@ -541,6 +541,46 @@ class FinalTwinGeometryTests(unittest.TestCase):
             self.assertNotIn("upper_garden_ring", homes[key])
             self.assertNotIn("planting", homes[key])
 
+    def test_authored_windows_sit_on_a_wall_and_face_outwards(self):
+        """Windows are the thing this scene has got wrong twice.
+
+        Both failures put glass somewhere it could not be - detached and
+        floating over the carriageway the first time, at a meaningless scale
+        the second. So the check is not that a window looks right but that it
+        is ON a wall of its own house and facing OUT of it: step half a metre
+        along the pane normal and you must leave the building, step half a
+        metre back and you must still be inside it.
+        """
+        homes = {h["key"]: h for h in self.geometry["receptor_homes"]}
+        checked = 0
+        for key in ("neighbour_85", "neighbour_87"):
+            home = homes[key]
+            self.assertTrue(home["rear_windows"])
+            for window in home["rear_windows"]:
+                east, north = window["centre"]
+                yaw = math.radians(window["yaw_deg"])
+                # facadeWindow puts the pane on local +Z, so after the yaw it
+                # faces (sin yaw, -cos yaw) in (east, north).
+                out = (math.sin(yaw), -math.cos(yaw))
+                with self.subTest(home=key, centre=window["centre"],
+                                  height=window["centre_height_m"]):
+                    host = None
+                    for volume in home["upper_volumes"]:
+                        ring = volume["ring"]
+                        behind = (east - out[0] * 0.5, north - out[1] * 0.5)
+                        ahead = (east + out[0] * 0.5, north + out[1] * 0.5)
+                        if point_in_polygon(behind, ring) and not point_in_polygon(ahead, ring):
+                            host = volume
+                            break
+                    self.assertIsNotNone(host, "window is not on an outward wall")
+                    # And it fits between the ground and that volume's own top.
+                    head = window["centre_height_m"] + window["height_m"] / 2
+                    sill = window["centre_height_m"] - window["height_m"] / 2
+                    self.assertLess(head, host["top_m"] - 0.25)
+                    self.assertGreater(sill, 0.40)
+                    checked += 1
+        self.assertEqual(checked, 14)
+
 
 if __name__ == "__main__":
     unittest.main()
