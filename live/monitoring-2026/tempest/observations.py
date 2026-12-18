@@ -80,6 +80,10 @@ def parse_device_payload(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
             f"Device returned {observation_type or 'no observation type'}, not Tempest obs_st"
         )
     rows = payload.get("obs", [])
+    if rows is None:
+        # Tempest answers "obs": null for a window with no observations (before the
+        # station was installed, or while the hub was offline), not an empty list.
+        rows = []
     if not isinstance(rows, list):
         raise ObservationError("Tempest observations were not returned as an array")
     return [parse_obs_st_row(row) for row in rows]

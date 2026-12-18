@@ -31,6 +31,18 @@ class UpdateTwinWorkflowTests(unittest.TestCase):
         self.assertIn(("-m", "airgradient", "sync"), calls)
         self.assertIn(("-m", "airgradient", "export"), calls)
 
+    def test_initial_days_reaches_both_collectors(self):
+        calls: list[tuple[str, ...]] = []
+        with tempfile.TemporaryDirectory() as temporary:
+            config = Path(temporary) / ".airgradient.env"
+            config.write_text("configured", encoding="utf-8")
+            with patch.object(update_tempest_twin, "AIRGRADIENT_ENV", config), patch.object(
+                update_tempest_twin, "run", side_effect=lambda *args, **kwargs: calls.append(args)
+            ):
+                update_tempest_twin.main(["--initial-days", "131"])
+        self.assertIn(("-m", "tempest", "sync", "--initial-days", "131"), calls)
+        self.assertIn(("-m", "airgradient", "sync", "--initial-days", "131"), calls)
+
     def test_unconfigured_default_skips_airgradient_api(self):
         calls: list[tuple[str, ...]] = []
         with tempfile.TemporaryDirectory() as temporary:

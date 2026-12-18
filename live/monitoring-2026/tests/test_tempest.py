@@ -70,6 +70,9 @@ class ObservationParsingTests(unittest.TestCase):
         with self.assertRaises(ObservationError):
             parse_device_payload({"type": "obs_sky", "obs": [sample_row()]})
 
+    def test_window_without_observations_is_empty_not_an_error(self):
+        self.assertEqual(parse_device_payload({"type": "obs_st", "obs": None}), [])
+
     def test_accepts_null_sensor_values(self):
         row = sample_row()
         row[4] = None

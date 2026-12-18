@@ -2,6 +2,14 @@ name: Refresh live air-quality site
 
 on:
   workflow_dispatch:
+    inputs:
+      initial_days:
+        description: >-
+          Days of history to fetch if the cached archives are gone (Actions evicts a
+          cache after 7 days unused, e.g. while the schedule was paused). Leave blank
+          for a normal refresh.
+        required: false
+        default: ""
   schedule:
     # Four rebuilds a day, at 00:07 / 06:07 / 12:07 / 18:07 UTC. The evidence
     # this page carries is a multi-day record read at five-minute resolution, so
@@ -110,9 +118,16 @@ jobs:
       - name: Refresh both APIs and rebuild
         shell: bash
         working-directory: live/monitoring-2026
+        env:
+          INITIAL_DAYS: ${{ inputs.initial_days }}
         run: |
+          backfill=()
+          if [ -n "$INITIAL_DAYS" ]; then
+            [[ "$INITIAL_DAYS" =~ ^[0-9]+$ ]] || { echo "initial_days must be a whole number"; exit 1; }
+            backfill=(--initial-days "$INITIAL_DAYS")
+          fi
           set +e
-          python scripts/update_tempest_twin.py --airgradient > "$RUNNER_TEMP/refresh.log" 2>&1
+          python scripts/update_tempest_twin.py --airgradient "${backfill[@]}" > "$RUNNER_TEMP/refresh.log" 2>&1
           status=$?
           set -e
           if [ "$status" -ne 0 ]; then

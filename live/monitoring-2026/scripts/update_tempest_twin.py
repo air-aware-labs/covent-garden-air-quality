@@ -53,7 +53,19 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
         action="store_true",
         help="Skip AirGradient sync/export for this online refresh.",
     )
+    parser.add_argument(
+        "--initial-days",
+        type=int,
+        help=(
+            "Days of history each collector fetches when its archive is empty "
+            "(both default to their own short window). Use it to rebuild the full "
+            "record after the archives have been lost, e.g. an expired CI cache."
+        ),
+    )
     arguments = parser.parse_args(argv)
+    if arguments.initial_days is not None and arguments.initial_days < 1:
+        parser.error("--initial-days must be at least 1")
+    sync = ("sync",) if arguments.initial_days is None else ("sync", "--initial-days", str(arguments.initial_days))
 
     airgradient_configured = AIRGRADIENT_ENV.is_file()
     include_airgradient = (
@@ -62,10 +74,10 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
     )
 
     if not arguments.offline:
-        run("-m", "tempest", "sync")
+        run("-m", "tempest", *sync)
         run("-m", "tempest", "export")
         if include_airgradient:
-            run("-m", "airgradient", "sync")
+            run("-m", "airgradient", *sync)
             run("-m", "airgradient", "export")
         elif arguments.tempest_only:
             print("AirGradient API: skipped by --tempest-only")
